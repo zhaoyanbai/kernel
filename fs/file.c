@@ -98,6 +98,8 @@ page_t* get_cached_page(address_space_t* mapping, uint32_t index) {
         page = alloc_one_page(0);
         assert(page != NULL);
 
+        memset(page2va(page), 0, PAGE_SIZE);
+
         page->index = index;
         page->mapping = mapping;
 

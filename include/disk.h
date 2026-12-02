@@ -20,7 +20,8 @@ typedef enum {
 } disk_request_cmd_t;
 
 typedef struct disk_request {
-    dev_t dev;
+    // dev_t dev;
+    block_device_t* bdev;
     uint64_t pos;    // 扇区号
     uint16_t count;  // 扇区数
     void* buf;       // 到的缓冲区

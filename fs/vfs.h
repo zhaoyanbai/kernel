@@ -14,6 +14,7 @@
 #include <page.h>
 #include <sync.h>
 #include <types.h>
+#include <system.h>
 
 typedef struct qstr {
     const char* name;
@@ -92,7 +93,8 @@ typedef struct superblock {
     list_head_t sb_list;
     list_head_t sb_instance;
 
-    dev_t sb_dev;
+    // dev_t sb_dev;
+    block_device_t* sb_bdev;
 } superblock_t;
 
 struct address_space_operations {
@@ -133,8 +135,9 @@ struct inode {
     // 缓存的pages
     list_head_t i_pages;
 
-    dev_t i_dev;   // inode存储在该设备上
-    dev_t i_rdev;  // inode所代表的设备号
+    // dev_t i_dev;   // inode存储在该设备上
+    // dev_t i_rdev;  // inode所代表的设备号
+    
 
     loff_t i_size;
 

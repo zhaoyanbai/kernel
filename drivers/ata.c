@@ -338,7 +338,11 @@ void ide_ata_init(uint16_t* identify) {
 
 void ide_disk_read(dev_t dev, uint32_t sect_nr, uint32_t count, bbuffer_t* b) {
     disk_request_t r;
+#if 0
     r.dev = dev;
+#else
+    assert(0);
+#endif
     r.command = DISK_REQ_READ;
     r.pos = sect_nr;
     r.count = count;
@@ -352,7 +356,11 @@ void tmp_ide_disk_read(dev_t dev, uint32_t sect_nr, uint32_t count, char* buf) {
     int retry = 3;
     while (retry--) {
         disk_request_t r;
+#if 0
         r.dev = dev;
+#else
+        assert(0);
+#endif
         r.command = DISK_REQ_READ;
         r.pos = sect_nr;
         r.count = count;

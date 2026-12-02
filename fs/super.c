@@ -32,9 +32,10 @@ static superblock_t* alloc_super(fs_type_t* type) {
     return s;
 }
 
-static uint32_t __minor = 0;
+
+
 int set_anonymous_super(superblock_t* s, void* data) {
-    s->sb_dev = MAKE_DEV(0, ++__minor);
+    s->sb_bdev = NULL;
     return 0;
 }
 

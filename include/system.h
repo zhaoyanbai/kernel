@@ -42,6 +42,7 @@
 #include "printk.h"
 #include "types.h"
 #include <apic.h>
+#include <device.h>
 
 #define likely(x) __builtin_expect(!!(x), 1)
 #define unlikely(x) __builtin_expect(!!(x), 0)
@@ -112,8 +113,6 @@ typedef struct pt_regs {
     u16 ss, _ss;
 } __attribute__((packed)) pt_regs_t;
 
-typedef uint32_t dev_t;
-
 typedef struct system {
     u32 mmap_addr;
     u32 mmap_size;  // Byte
@@ -148,7 +147,7 @@ typedef struct system {
 
     void* rsdt_addr;
 
-    dev_t root_dev;
+    block_device_t* root_dev;
 
     //
     uint32_t ap_cpuid;

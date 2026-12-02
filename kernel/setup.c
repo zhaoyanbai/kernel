@@ -152,10 +152,6 @@ void setup_kernel() {
 
     hpet_init_timer0(101);
 
-#if !DISABLE_IDE
-    void ide_init();
-    ide_init();
-#endif
     void init_ahci();
     init_ahci();
 

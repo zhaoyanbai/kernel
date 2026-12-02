@@ -51,9 +51,9 @@ int send_disk_request(disk_request_t* req) {
 }
 
 void disk_request(disk_request_t* req) {
-    int minor = DEV_MINOR(req->dev);
-    printk("disk_request dev %x minor %d\n", req->dev, minor);
-    assert(minor == 0);  // 先简单支持
+    // int minor = DEV_MINOR(req->dev);
+    printk("disk_request dev %x:%s\n", req->bdev->device.id, req->bdev->device.name);
+    // assert(minor == 0);  // 先简单支持
     assert(req->command == DISK_REQ_READ);
 
     sata_device_t* sata = &sata_devices[0];

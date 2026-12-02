@@ -66,7 +66,7 @@ void taskA_entry() {
         memset(disk_buf1, 0, 512);
 
         disk_request_t r;
-        r.dev = MAKE_DISK_DEV(0, 0);
+        // r.bdev = &sata_devices[0].bdev;
         r.command = DISK_REQ_READ;
         r.pos = sect_nr;
         r.count = 1;
@@ -175,28 +175,8 @@ void init_task_entry() {
     void init_rootfs();
     init_rootfs();
 
-#if !DISABLE_IDE
-#if 1
-    kernel_task("ide/0", disk_task_entry, (void*)0);
-
-    void ide_read_partions();
-    ide_read_partions();
-
-    void ata_read_ext2_sb();
-    ata_read_ext2_sb();
-#endif
-#endif
-
-#if 0
-    extern int ide_read_partions_done;
-    while(!ide_read_partions_done) {
-	    printk("wait for hard disk partition table done\n");
-	    sysc_wait(1);
-    }
-#endif
 
 #if 1
-
     kernel_task("disk", disk_task_entry, NULL);
     kernel_task("user", user_task_entry, NULL);
     kernel_task("tskA", taskA_entry, NULL);

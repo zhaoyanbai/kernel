@@ -414,20 +414,20 @@ void print_all_tasks() {
     }
 }
 
-#include <ide.h>
-extern ide_pci_controller_t ide_pci_controller[];
-void ide_stat_print(ide_pci_controller_t* ide_ctrl) {
-    assert(ide_ctrl != NULL);
-    assert(ide_ctrl >= ide_pci_controller);
-    assert(ide_ctrl < (ide_pci_controller + NR_IDE_CONTROLLER));
-    int r = atomic_read(&(ide_ctrl->request_cnt));
-    int i = atomic_read(&(ide_ctrl->irq_cnt));
-    int c = atomic_read(&(ide_ctrl->consumed_cnt));
-    int channel = ide_ctrl->channel;
-    ap_printlxy(MPL_IDE0 + channel, MPO_IDE, "IDE%d req %u irq %u consumed %u", channel, r, i, c);
-}
+// #include <ide.h>
+// extern ide_pci_controller_t ide_pci_controller[];
+// void ide_stat_print(ide_pci_controller_t* ide_ctrl) {
+//     assert(ide_ctrl != NULL);
+//     assert(ide_ctrl >= ide_pci_controller);
+//     assert(ide_ctrl < (ide_pci_controller + NR_IDE_CONTROLLER));
+//     int r = atomic_read(&(ide_ctrl->request_cnt));
+//     int i = atomic_read(&(ide_ctrl->irq_cnt));
+//     int c = atomic_read(&(ide_ctrl->consumed_cnt));
+//     int channel = ide_ctrl->channel;
+//     ap_printlxy(MPL_IDE0 + channel, MPO_IDE, "IDE%d req %u irq %u consumed %u", channel, r, i, c);
+// }
 
-void print_all_ides() {
-    ide_stat_print(&ide_pci_controller[0]);
-    ide_stat_print(&ide_pci_controller[1]);
-}
+// void print_all_ides() {
+//     ide_stat_print(&ide_pci_controller[0]);
+//     ide_stat_print(&ide_pci_controller[1]);
+// }

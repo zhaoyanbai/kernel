@@ -35,11 +35,17 @@ struct {
 extern void blk_rw(dev_t dev, u64_t offset, u32_t scnt, char* buf);
 extern void kmem_cache_free(kmem_cache_t* cache, void* addr);
 
+#if 0
 #define BLKRW(blkid, blkcnt, buf)                                                                   \
     do {                                                                                            \
         blk_rw(system.root_dev, 1ULL * (blkid) * EXT2_BLOCK_SIZE, (blkcnt) * EXT2_BLOCK_SIZE, buf); \
     } while (0)
-
+#else
+#define BLKRW(blkid, blkcnt, buf)   \
+    do {                            \
+        assert(0);                  \
+    } while (0)
+#endif
 kmem_cache_t* ext2_block_cache;
 kmem_cache_t* ext2_inode_cache;
 

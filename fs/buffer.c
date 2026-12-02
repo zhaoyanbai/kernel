@@ -18,8 +18,17 @@ list_head_t block_buffer_hash_table[BLOCK_BUFFER_HASH_TABLE_SIZE] = {
     0,
 };
 
-int hashfn(dev_t dev, uint32_t block) {
-    return ((dev) ^ block) % BLOCK_BUFFER_HASH_TABLE_SIZE;
+int hashfn(block_device_t *bdev, uint32_t block) {
+    dev_t dev = bdev->device.id;
+    uint64_t dividend = ((uint64_t)(dev)) ^ ((uint64_t)(block));
+    uint64_t divisor = BLOCK_BUFFER_HASH_TABLE_SIZE;
+
+    uint64_t quotient = 0;
+    uint64_t remainder = 0;
+    udiv64(dividend, divisor, &quotient, &remainder);
+
+    return (int)remainder;
+    // return ((dev) ^ block) % BLOCK_BUFFER_HASH_TABLE_SIZE;
 }
 
 typedef struct bbuffer_store {
@@ -52,15 +61,15 @@ bbuffer_store_t* getstore(uint32_t size) {
     return s;
 }
 
-bbuffer_t* get_from_hash_table(dev_t dev, uint64_t block, uint32_t size) {
+bbuffer_t* get_from_hash_table(block_device_t *bdev, uint64_t block, uint32_t size) {
     list_head_t* p = 0;
     bbuffer_t* b = 0;
 
-    uint32_t hash = hashfn(dev, block);
+    uint32_t hash = hashfn(bdev, block);
     assert(hash < BLOCK_BUFFER_HASH_TABLE_SIZE);
     list_for_each(p, block_buffer_hash_table + hash) {
         bbuffer_t* t = list_entry(p, bbuffer_t, node);
-        if (t->dev != dev) {
+        if (t->bdev != bdev) {
             continue;
         }
 
@@ -89,19 +98,18 @@ bbuffer_t* get_from_hash_table(dev_t dev, uint64_t block, uint32_t size) {
     return NULL;
 }
 
-bbuffer_t* getblk(dev_t dev, uint64_t block, uint32_t size) {
+bbuffer_t* getblk(block_device_t *bdev, uint64_t block, uint32_t size) {
     uint32_t iflags;
-    assert(size == 1024 || size == 2048 || size == 4096);
 
-    // 暂时先只支持hard disk
-    assert(DEV_MAJOR(dev) == DEV_MAJOR_DISK);
+    assert(bdev != NULL);
+    assert(size == 1024 || size == 2048 || size == 4096);
 
     int retry = 0;
 again:
     irq_save(iflags);
 
     // 先尝试从hash里分配
-    bbuffer_t* b = get_from_hash_table(dev, block, size);
+    bbuffer_t* b = get_from_hash_table(bdev, block, size);
     if (NULL != b) {
         return b;
     }
@@ -146,7 +154,7 @@ again:
     // 找到了
     b->block = block;
     b->block_size = size;
-    b->dev = dev;
+    b->bdev = bdev;
     atomic_set(&(b->ref_count), 1);
     b->uptodate = 0;
 
@@ -168,26 +176,34 @@ void brelse(bbuffer_t* b) {
     // waitq_wakeup_all(&s->waitq);
 }
 
-bbuffer_t* bread(dev_t dev, uint64_t block, uint32_t size) {
-    bbuffer_t* b = getblk(dev, block, size);
+bbuffer_t* bread(block_device_t* bdev, uint64_t block, uint32_t size) {
+    // bbuffer_t* b = getblk(bdev->device, block, size);
 
-    assert(b != NULL);
+    // assert(b != NULL);
 
-    if (b->uptodate == 1) {
-        return b;
-    }
+    // if (b->uptodate == 1) {
+    //     return b;
+    // }
 
-    // READ
-    void block_read(bbuffer_t * b);
-    block_read(b);
+    // // READ
+    // // void block_read(bbuffer_t * b);
+    // // block_read(b);
+    // int block_read(block_device_t* bdev, uint64_t byte_offset, uint32_t byte_count, void *data);
+    // int ret = bdev->ops->read(bdev, block * size, size, b->data);
+    // if(0 != ret) {
+    //     return NULL;
+    // }
+    // // TODO: call block_read
+    // assert(0);
 
-    // 等待I/O结束
-    completion_wait(&b->io_done);
-    if (b->uptodate == 1) {
-        return b;
-    }
 
-    brelse(b);
+    // // 等待I/O结束
+    // completion_wait(&b->io_done);
+    // if (b->uptodate == 1) {
+    //     return b;
+    // }
+
+    // brelse(b);
 
     return NULL;
 }
@@ -234,7 +250,7 @@ void init_buffer() {
             atomic_set(&(b->ref_count), 0);
             // b->data = data + (page_left_space - blocksize);
             b->data = data + (PAGE_SIZE - page_left_space);
-            b->dev = 0;
+            b->bdev = NULL;
             b->page = page;
             b->uptodate = 0;
             completion_init(&b->io_done);

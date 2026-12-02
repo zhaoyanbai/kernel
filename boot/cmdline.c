@@ -34,20 +34,20 @@ void parse_cmdline(const char* cmdline) {
     system.cmdline = cmdline;
     printk("cmdline: %s\n", system.cmdline);
 
-    get_value("root", value);
+    // get_value("root", value);
 
-    assert(strlen(value) >= 4);
+    // assert(strlen(value) >= 4);
 
-    assert(value[0] == 'h' && value[1] == 'd');
-    assert(value[2] >= 'a' && value[2] <= 'd');
+    // assert(value[0] == 'h' && value[1] == 'd');
+    // assert(value[2] >= 'a' && value[2] <= 'd');
 
-    int disk_drvid = value[2] - 'a';
+    // int disk_drvid = value[2] - 'a';
 
-    uint32_t partid = atoi(value + 3);
-    assert(partid >= 1);
+    // uint32_t partid = atoi(value + 3);
+    // assert(partid >= 1);
 
-    system.root_dev = MAKE_DISK_DEV(disk_drvid, partid);
-    printk("root device %s [0x%08x]\n", value, system.root_dev);
+    // system.root_dev = MAKE_DISK_DEV(disk_drvid, partid);
+    // printk("root device %s [0x%08x]\n", value, system.root_dev);
 
     get_value("delay", value);
     system.delay = atoi(value);
