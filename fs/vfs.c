@@ -66,17 +66,15 @@ fs_type_t* vfs_find_filesystem(const char* name) {
     return NULL;
 }
 
-// void ramfs_init();
-// void vfs_init() {
-//     ramfs_init();
-//     fs_type_t *fs = vfs_find_filesystem("ramfs");
-//     if (NULL == fs) {
-//         panic("no ramfs");
-//     }
-
-//     // superblock_t *sb = fs->read_super(NULL, NULL);
-// }
-
+/////////
+mount_t* vfsmnt_get(mount_t* m) {
+    panic("todo");
+    return NULL;
+}
+void vfsmnt_put(mount_t* m) {
+    //
+    panic("todo");
+}
 
 int vfs_create(inode_t* dir, dentry_t* dentry, int mode, namei_t* ni) {
     int ret = 0;

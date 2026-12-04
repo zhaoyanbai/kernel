@@ -270,9 +270,9 @@ struct mount {
 typedef struct fs_type fs_type_t;
 struct fs_type {
     const char* name;
-    // superblock_t *(*read_super)(superblock_t *, void *);
-    // TODO REMOVE read_super
-    int (*read_super)(fs_type_t* type, int flags, const char* name, void* data, mount_t* mnt);
+
+    // dentry 是传出参数，可以根据dentry初始化mount
+    int (*mount)(fs_type_t* fs_type, int flags, const char *name, void *data, dentry_t** dentry);
 
     int flags;  // FS_REQUIRES_DEV or NODEV
     struct fs_type* next;

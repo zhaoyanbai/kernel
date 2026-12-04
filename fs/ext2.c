@@ -14,11 +14,18 @@
 #include "system.h"
 #include "vfs.h"
 
-// superblock_t *ext2_read_super(superblock_t *sb, void *data) { return sb; }
+
+int ext2_mount(fs_type_t* fs_type, int flags, const char *name, void *data, dentry_t** dentry) {
+    int ret = 0;
+
+    // TODO
+
+    return ret;
+}
 
 fs_type_t ext2_fs_type = {
     .name = "ext2",
-    // .read_super = ext2_read_super,
+    .mount = ext2_mount,
     .next = 0,
 };
 

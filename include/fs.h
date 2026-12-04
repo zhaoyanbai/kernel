@@ -56,6 +56,9 @@ enum { CHRDEV_CNSL, CHRDEV_SIZE };
 
 extern chrdev_t* chrdev[];
 
+
+typedef int (*init_sb_cb_t)(superblock_t* sb, void* data);
+
 typedef int (*fill_super_cb_t)(superblock_t* sb, void* data);
 int read_super_for_nodev(fs_type_t* type, int flags, void* data, fill_super_cb_t fill_super, mount_t* mnt);
 

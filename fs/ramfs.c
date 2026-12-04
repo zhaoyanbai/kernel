@@ -158,17 +158,21 @@ int ramfs_fill_super_cb(superblock_t* sb, void* data) {
     return err;
 }
 
-int ramfs_read_super(fs_type_t* type, int flags, const char* name, void* data, mount_t* mnt) {
+int ramfs_mount(fs_type_t* fs_type, int flags, const char *name, void *data, dentry_t** dentry) {
     int ret = 0;
 
-    ret = read_super_for_nodev(type, flags, data, ramfs_fill_super_cb, mnt);
+
+    // TODO
+    mount_t mnt;
+    ret = read_super_for_nodev(fs_type, flags, data, ramfs_fill_super_cb, &mnt);
+    *dentry = mnt.mnt_root;
 
     return ret;
 }
 
 fs_type_t ramfs_type = {
     .name = "ramfs",
-    .read_super = ramfs_read_super,
+    .mount = ramfs_mount,
     .next = 0,
 };
 
