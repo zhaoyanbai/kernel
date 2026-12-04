@@ -56,18 +56,16 @@ enum { CHRDEV_CNSL, CHRDEV_SIZE };
 
 extern chrdev_t* chrdev[];
 
+int set_sb_nodev(superblock_t* s, void* data);
+int find_or_create_sb(fs_type_t* fs_type,                     //
+                      int (*match_sb)(superblock_t*, void*),  //
+                      int (*setup_sb)(superblock_t*, void*),  //
+                      void* data,                             //
+                      superblock_t** sb                       // OUT
+);
 
 typedef int (*init_sb_cb_t)(superblock_t* sb, void* data);
-
-typedef int (*fill_super_cb_t)(superblock_t* sb, void* data);
-int read_super_for_nodev(fs_type_t* type, int flags, void* data, fill_super_cb_t fill_super, mount_t* mnt);
-
-int sget(fs_type_t* type,                    //
-         int (*test)(superblock_t*, void*),  //
-         int (*set)(superblock_t*, void*),   //
-         void* data,                         //
-         superblock_t** s                    // OUT
-);
+int mount_nodev(fs_type_t* fs_type, int flags, void* data, init_sb_cb_t init_sb, dentry_t** dentry);
 
 file_t* get_file(int fd);
 

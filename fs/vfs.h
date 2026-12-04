@@ -90,8 +90,8 @@ typedef struct superblock {
     //
     sb_operations_t* sb_ops;
 
-    list_head_t sb_list;
-    list_head_t sb_instance;
+    list_head_t sb_list;      // 所有superblock通过这个链成一个链表
+    list_head_t sb_instance;  // 所有属于同一个文件系统的superblock通过这个链成一个链表
 
     // dev_t sb_dev;
     block_device_t* sb_bdev;
@@ -137,7 +137,6 @@ struct inode {
 
     // dev_t i_dev;   // inode存储在该设备上
     // dev_t i_rdev;  // inode所代表的设备号
-    
 
     loff_t i_size;
 
@@ -247,9 +246,9 @@ struct dentry_operations {
 // 将mount与被安装设备的根目录dentry关联
 #define MAX_VFSMNT_NAME_LEN 32
 struct mount {
-    dentry_t* mnt_point;          // 挂载点 dentry
-    dentry_t* mnt_root;           // 设备根目录 dentry
-    superblock_t* mnt_sb;         // 被安装的设备的superblock
+    dentry_t* mnt_point;       // 挂载点 dentry
+    dentry_t* mnt_root;        // 设备根目录 dentry
+    superblock_t* mnt_sb;      // 被安装的设备的superblock
     struct mount* mnt_parent;  // 如果多个设备挂载到同一个目录，则每个mount的parent都指向同一个mount
     // sb->sb_ops->read_inode得到被安装设备根目录的inode
 
@@ -264,18 +263,15 @@ struct mount {
     // 先简单实现：不支持一个设备挂载多次，或一个目录被挂载多次
 };
 
-#define FS_TYPE_NODEV 1
-#define FS_TYPE_BLKDEV 2
-
 typedef struct fs_type fs_type_t;
 struct fs_type {
     const char* name;
 
     // dentry 是传出参数，可以根据dentry初始化mount
-    int (*mount)(fs_type_t* fs_type, int flags, const char *name, void *data, dentry_t** dentry);
+    int (*mount)(fs_type_t* fs_type, int flags, const char* name, void* data, dentry_t** dentry);
 
-    int flags;  // FS_REQUIRES_DEV or NODEV
     struct fs_type* next;
+
     // 同属于这个文件系统的所有超级块链表
     // 因为同名文件系统可能有多个实例，所有的该文件系统的实例的superblock,都通过sbs这个链到一起
     list_head_t sbs;

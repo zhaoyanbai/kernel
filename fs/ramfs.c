@@ -142,30 +142,26 @@ inode_t* ramfs_get_inode(superblock_t* sb, umode_t mode, dev_t dev) {
 //     // .alloc_inode = ramfs_alloc_inode,
 // };
 
-int ramfs_fill_super_cb(superblock_t* sb, void* data) {
-    int err = 0;
+int ramfs_init_sb_cb(superblock_t* sb, void* data) {
+    int ret = 0;
 
-    // assert(sb->sb_ops != NULL);
-    inode_t* fs_root_inode = ramfs_get_inode(sb, S_IFDIR, 0);
+    inode_t* fs_root_inode = NULL;
+    fs_root_inode = ramfs_get_inode(sb, S_IFDIR, 0);
     assert(fs_root_inode != NULL);
 
-    dentry_t* fs_root_dentry = 0;
+    dentry_t* fs_root_dentry = NULL;
     fs_root_dentry = dentry_alloc_root(fs_root_inode);
     assert(fs_root_dentry != NULL);
 
     sb->sb_root = fs_root_dentry;
 
-    return err;
+    return ret;
 }
 
-int ramfs_mount(fs_type_t* fs_type, int flags, const char *name, void *data, dentry_t** dentry) {
+int ramfs_mount(fs_type_t* fs_type, int flags, const char* name, void* data, dentry_t** dentry) {
     int ret = 0;
 
-
-    // TODO
-    mount_t mnt;
-    ret = read_super_for_nodev(fs_type, flags, data, ramfs_fill_super_cb, &mnt);
-    *dentry = mnt.mnt_root;
+    ret = mount_nodev(fs_type, flags, data, ramfs_init_sb_cb, dentry);
 
     return ret;
 }

@@ -32,67 +32,57 @@ static superblock_t* alloc_super(fs_type_t* type) {
     return s;
 }
 
-
-
-int set_anonymous_super(superblock_t* s, void* data) {
+int set_sb_nodev(superblock_t* s, void* data) {
     s->sb_bdev = NULL;
     return 0;
 }
 
-int read_super_for_nodev(fs_type_t* type, int flags, void* data, fill_super_cb_t fill_super, mount_t* mnt) {
-    int err = 0;
-    superblock_t* s = 0;
-
-    // 分配superblock
-    err = sget(type, NULL, set_anonymous_super, NULL, &s);
-
-    assert(s != NULL);
-
-    //
-    s->sb_flags = flags;
-
-    err = fill_super(s, data);
-    if (0 != err) {
-        panic("err: %d", err);
-    }
-
-    mnt->mnt_sb = s;
-    mnt->mnt_root = s->sb_root;
-
-    return err;
-}
-
-int sget(fs_type_t* type,                    //
-         int (*test)(superblock_t*, void*),  //
-         int (*set)(superblock_t*, void*),   //
-         void* data,                         //
-         superblock_t** s                    //
+int find_or_create_sb(fs_type_t* fs_type,                     //
+                      int (*match_sb)(superblock_t*, void*),  //
+                      int (*setup_sb)(superblock_t*, void*),  //
+                      void* data,                             //
+                      superblock_t** sb                       // OUT
 ) {
-    int err = 0;
+    int ret = 0;
 
-    *s = 0;
+    superblock_t* s = NULL;
 
-    if (0 != test) {
-        panic("not implemented");
+    ENTER_CRITICAL_ZONE();
+    list_head_t* pos = NULL;
+    list_for_each(pos, &g_superblocks) {
+        s = list_entry(pos, superblock_t, sb_list);
+
+        if (match_sb != NULL) {
+            if (match_sb(s, data) == 0) {
+                // match
+                *sb = s;
+                return 0;
+            } else {
+                // not match
+                continue;
+            }
+        }
     }
+    LEAVE_CRITICAL_ZONE();
 
-    // TOOD REMOVE
-    assert(0 == *s);
+    assert(s == NULL);
 
-    *s = alloc_super(type);
-    if (0 == *s) {
+    s = alloc_super(fs_type);
+    if (s == NULL) {
         return ENOMEM;
     }
 
-    assert(0 != set);
+    if (setup_sb != NULL) {
+        ret = setup_sb(s, data);
+    }
 
-    err = set(*s, data);
-    assert(0 == err);
+    if (0 == ret) {
+        *sb = s;
 
-    uint32_t eflags;
-    irq_save(eflags);
-    list_add_tail(&(*s)->sb_list, &g_superblocks);
-    irq_restore(eflags);
+        ENTER_CRITICAL_ZONE();
+        list_add_tail(&s->sb_list, &g_superblocks);
+        LEAVE_CRITICAL_ZONE();
+    }
 
-    return err;
+    return ret;
 }

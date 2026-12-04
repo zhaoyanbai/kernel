@@ -14,11 +14,12 @@
 #include "system.h"
 #include "vfs.h"
 
-
-int ext2_mount(fs_type_t* fs_type, int flags, const char *name, void *data, dentry_t** dentry) {
+int ext2_mount(fs_type_t* fs_type, int flags, const char* name, void* data, dentry_t** dentry) {
     int ret = 0;
 
-    // TODO
+    assert(fs_type != NULL);
+
+    assert(0 && "ext2_mount not implemented");
 
     return ret;
 }
@@ -48,9 +49,9 @@ extern void kmem_cache_free(kmem_cache_t* cache, void* addr);
         blk_rw(system.root_dev, 1ULL * (blkid) * EXT2_BLOCK_SIZE, (blkcnt) * EXT2_BLOCK_SIZE, buf); \
     } while (0)
 #else
-#define BLKRW(blkid, blkcnt, buf)   \
-    do {                            \
-        assert(0);                  \
+#define BLKRW(blkid, blkcnt, buf) \
+    do {                          \
+        assert(0);                \
     } while (0)
 #endif
 kmem_cache_t* ext2_block_cache;

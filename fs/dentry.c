@@ -9,8 +9,8 @@
 
 #include <errno.h>
 #include <mm.h>
-#include <sync.h>
 #include <string.h>
+#include <sync.h>
 #include <system.h>
 #include <vfs.h>
 #define DENTRY_HASH_TABLE_SIZE 233
@@ -168,7 +168,6 @@ int dentry_cached_lookup(dentry_t* parent, qstr_t* s, dentry_t** dentry) {
             continue;
         }
 
-
         mutex_unlock(&dhe->mutex);
         return 0;
     }
@@ -217,7 +216,7 @@ int dentry_real_lookup(dentry_t* parent, qstr_t* s, dentry_t** dentry) {
         //     *dentry = new_dentry;
         // } else {
         //
-        // }
+        // }˝
     }
 
     semaphore_up(&dir->i_sem);

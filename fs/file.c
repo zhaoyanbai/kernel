@@ -47,7 +47,7 @@ page_t* find_hash_page(address_space_t* mapping, uint32_t index) {
     uint32_t hash = page_hash_func(mapping, index);
     assert(hash < PAGE_HASH_SIZE);
 
-    ENTER_CRITICAL_ZONE(EFLAGS);
+    ENTER_CRITICAL_ZONE();
 
     page_t* p = page_hash_table[hash];
 
@@ -62,7 +62,7 @@ page_t* find_hash_page(address_space_t* mapping, uint32_t index) {
         p = p->hash_next;
     }
 
-    LEAVE_CRITICAL_ZONE(EFLAGS);
+    LEAVE_CRITICAL_ZONE();
 
     return page;
 }
@@ -73,12 +73,12 @@ void add_page_to_hash(page_t* page, address_space_t* mapping, uint32_t index) {
 
     assert(page->mapping == mapping);
 
-    ENTER_CRITICAL_ZONE(EFLAGS);
+    ENTER_CRITICAL_ZONE();
     page_t* p = 0;
     p = page_hash_table[hash];
     page->hash_next = p;
     page_hash_table[hash] = page;
-    LEAVE_CRITICAL_ZONE(EFLAGS);
+    LEAVE_CRITICAL_ZONE();
 }
 
 void add_page_to_inode(address_space_t* mapping, page_t* page) {
@@ -86,9 +86,9 @@ void add_page_to_inode(address_space_t* mapping, page_t* page) {
     assert(page != NULL);
     assert(page->mapping == mapping);
 
-    ENTER_CRITICAL_ZONE(EFLAGS);
+    ENTER_CRITICAL_ZONE();
     list_add(&page->list, &mapping->pages);
-    LEAVE_CRITICAL_ZONE(EFLAGS);
+    LEAVE_CRITICAL_ZONE();
 }
 
 page_t* get_cached_page(address_space_t* mapping, uint32_t index) {
@@ -106,9 +106,9 @@ page_t* get_cached_page(address_space_t* mapping, uint32_t index) {
         add_page_to_hash(page, mapping, index);
         add_page_to_inode(mapping, page);
 
-        ENTER_CRITICAL_ZONE(EFLAGS);
+        ENTER_CRITICAL_ZONE();
         list_add(&page->list, &mapping->pages);
-        LEAVE_CRITICAL_ZONE(EFLAGS);
+        LEAVE_CRITICAL_ZONE();
     }
 
     return page;
@@ -145,16 +145,16 @@ file_t* get_empty_filp() {
     for (int i = 0; i < MAX_FILES; i++) {
         file_t* p = g_files + i;
         if (p->f_state == 0) {
-            ENTER_CRITICAL_ZONE(EFLAGS);
+            ENTER_CRITICAL_ZONE();
 
             if (p->f_state == 0) {
                 p->f_state = 1;
                 fp = p;
-                LEAVE_CRITICAL_ZONE(EFLAGS);
+                LEAVE_CRITICAL_ZONE();
                 break;
             }
 
-            LEAVE_CRITICAL_ZONE(EFLAGS);
+            LEAVE_CRITICAL_ZONE();
         }
     }
 

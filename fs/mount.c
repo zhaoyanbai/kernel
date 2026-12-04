@@ -49,12 +49,13 @@ mount_t* vfs_kernel_mount(fs_type_t* type, int flags, const char* name, void* da
     mnt = alloc_mount(name);
 
     ret = type->mount(type, flags, name, data, &mnt->mnt_root);
+
     assert(ret == 0);
+
+    mnt->mnt_sb = mnt->mnt_root->d_sb;
 
     assert(mnt->mnt_sb != 0);
     assert(mnt->mnt_root != 0);
-
-    mnt->mnt_sb = mnt->mnt_root->d_sb;
 
     mnt->mnt_point = mnt->mnt_root;
     mnt->mnt_parent = mnt;
@@ -126,31 +127,36 @@ void mount_root() {
     current->pwd.dentry = mnt->mnt_root;
 }
 
-
-
 // 1. 分配或找到一个superblock
 // 2. 调用具体文件系统的 init_sb 回调函数初始化 superblock
 // 3. 返回 superblock 的 root dentry
 
-int mount_nodev(fs_type_t *fs_type, int flags, void *data, init_sb_cb_t init_sb, dentry_t** dentry) {
+int mount_nodev(fs_type_t* fs_type, int flags, void* data, init_sb_cb_t init_sb, dentry_t** dentry) {
     int ret = 0;
 
     assert(fs_type != NULL);
     assert(init_sb != NULL);
 
-    superblock_t *sb = 0;
+    superblock_t* sb = 0;
 
-    // TODO 查找 or 分配 sb
+    ret = find_or_create_sb(fs_type, NULL, set_sb_nodev, NULL, &sb);
+    if (0 != ret) {
+        return ret;
+    }
 
-    init_sb(sb, data);
+    assert(sb != NULL);
 
+    ret = init_sb(sb, data);
+    if (0 != ret) {
+        return ret;
+    }
 
     *dentry = sb->sb_root;
 
     return ret;
 }
 
-int mount_bdev(fs_type_t *type, int flags, block_device_t *bdev, dentry_t** dentry) {
+int mount_bdev(fs_type_t* type, int flags, block_device_t* bdev, dentry_t** dentry) {
     int ret = 0;
 
     return ret;

@@ -265,8 +265,8 @@ void enter_critical_zone(const char* msg);
 void leave_critical_zone();
 bool in_critical_zone();
 
-#define ENTER_CRITICAL_ZONE(x) enter_critical_zone(__FILE__ ":" __STRING(x))
-#define LEAVE_CRITICAL_ZONE(x) leave_critical_zone()
+#define ENTER_CRITICAL_ZONE() enter_critical_zone(__FILE__ ":" __STRING(__LINE__))
+#define LEAVE_CRITICAL_ZONE() leave_critical_zone()
 #define IN_CRITICAL_ZONE() in_critical_zone()
 
 uint64_t read_uint64_consistent(volatile uint64_t* p);
