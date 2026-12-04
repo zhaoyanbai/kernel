@@ -74,8 +74,6 @@ static int ramfs_mknod(inode_t* dir, dentry_t* dentry, umode_t mode) {
 
     dentry_attach_inode(dentry, inode);
 
-    dentry_get(dentry);
-
     return ret;
 }
 

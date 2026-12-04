@@ -31,7 +31,6 @@ __attribute__((regparm(0))) long sysc_mkdir(const char* path, int mode) {
     if (0 == ret && dentry != NULL) {
         assert(dentry != NULL);
         ret = vfs_mkdir(ni.path.dentry->d_inode, dentry, mode);
-        dentry_put(dentry);
     } else {
         assert(dentry == NULL);
     }

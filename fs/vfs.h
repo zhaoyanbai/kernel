@@ -313,11 +313,6 @@ void dentry_attach_inode(dentry_t* dentry, inode_t* inode);
 mount_t* vfsmnt_get(mount_t* m);
 void vfsmnt_put(mount_t* m);
 
-dentry_t* dentry_get(dentry_t* dentry);
-void dentry_get_locked(dentry_t* dentry);
-
-void dentry_put(dentry_t* dentry);
-
 //
 bool path_init(const char* path, unsigned int flags, namei_t* ni);
 int path_walk(const char* path, namei_t* ni);

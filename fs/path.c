@@ -128,8 +128,8 @@ int follow_down(dentry_t** dentry, mount_t** vfsmnt) {
     //         *vfsmnt = vfsmnt_get(tmp_mnt);
     //         vfsmnt_put(tmp_mnt->mnt_parent);
 
-    //         dentry_put(*dentry);
-    //         *dentry = dentry_get(tmp_mnt->mnt_root);
+    //
+    //         *dentry = *(tmp_mnt->mnt_root);
     //     }
     // }
     return 0;
@@ -237,7 +237,6 @@ int path_walk(const char* path, namei_t* ni) {
         // TODO 判断 symlink
         // ...
 
-        dentry_put(ni->path.dentry);
         ni->path.dentry = dentry;
         assert(inode->i_ops->lookup != NULL);
 
@@ -303,7 +302,6 @@ int path_walk(const char* path, namei_t* ni) {
         // TODO 判断 symlink
         // ...
 
-        dentry_put(dentry);
         ni->path.dentry = dentry;
 
         ret = -ENOENT;
@@ -326,7 +324,7 @@ int path_walk(const char* path, namei_t* ni) {
     }
 
 out_dput_entry:
-    dentry_put(dentry);
+    //
 end:
     return ret;
 }
@@ -351,7 +349,7 @@ int path_lookup_hash(dentry_t* base, qstr_t* name, dentry_t** dentry) {
     if (*dentry == NULL) {  // 返回 lookup 没有再分配一个dentry
         *dentry = dentry_new;
     } else {  // 否则就释放dentry_new使用lookup返回的dentry
-        dentry_put(dentry_new);
+        //
     }
 
     return ret;
@@ -417,7 +415,7 @@ int path_open_namei(const char* path, int flags, int mode, namei_t* ni) {
     if (NULL == dentry->d_inode) {
         ret = vfs_create(dir->d_inode, dentry, mode, ni);
         semaphore_up(&dir->d_inode->i_sem);
-        dentry_put(ni->path.dentry);
+        //
         ni->path.dentry = dentry;
         if (0 != ret) {
             goto end;

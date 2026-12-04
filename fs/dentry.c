@@ -168,7 +168,6 @@ int dentry_cached_lookup(dentry_t* parent, qstr_t* s, dentry_t** dentry) {
             continue;
         }
 
-        dentry_get_locked(*dentry);
 
         mutex_unlock(&dhe->mutex);
         return 0;
@@ -211,12 +210,13 @@ int dentry_real_lookup(dentry_t* parent, qstr_t* s, dentry_t** dentry) {
         if (*dentry == NULL) {
             *dentry = new_dentry;
         } else {
-            dentry_put(new_dentry);
+            //
         }
+
         // if (ret == 0) {  // 返回0才代表成功
         //     *dentry = new_dentry;
         // } else {
-        //     dentry_put(new_dentry);
+        //
         // }
     }
 
@@ -236,20 +236,6 @@ void dentry_cache_init() {
         list_init(&dhe->list);
         mutex_init(&dhe->mutex);
     }
-}
-
-dentry_t* dentry_get(dentry_t* dentry) {
-    assert(dentry != NULL);
-    atomic_inc(&dentry->d_count);
-    return dentry;
-}
-
-void dentry_get_locked(dentry_t* dentry) {
-    //
-}
-
-void dentry_put(dentry_t* dentry) {
-    //
 }
 
 // static __inline__ struct dentry * dget(struct dentry *dentry)

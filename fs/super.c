@@ -57,7 +57,7 @@ int read_super_for_nodev(fs_type_t* type, int flags, void* data, fill_super_cb_t
     }
 
     mnt->mnt_sb = s;
-    mnt->mnt_root = dentry_get(s->sb_root);
+    mnt->mnt_root = s->sb_root;
 
     return err;
 }
