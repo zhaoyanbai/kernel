@@ -28,7 +28,7 @@ typedef struct sb_operations sb_operations_t;
 typedef struct file_operations file_operations_t;
 typedef struct inode_operations inode_operations_t;
 typedef struct dentry_operations dentry_operations_t;
-typedef struct vfsmount vfsmount_t;
+typedef struct mount mount_t;
 typedef struct path path_t;
 
 typedef struct address_space_operations address_space_operations_t;
@@ -36,7 +36,7 @@ typedef struct address_space address_space_t;
 
 struct path {
     dentry_t* dentry;
-    vfsmount_t* mnt;
+    mount_t* mnt;
 };
 
 #define PATH_LOOKUP_PARENT /*    */ 0x00000001
@@ -180,7 +180,7 @@ struct dentry {
 
     // 需要一个标记自己已经成为挂载点的标志？
     // uint32_t d_flags;
-    // 也可以用一个指向vfsmount的指针，非0表示挂载？
+    // 也可以用一个指向mount的指针，非0表示挂载？
     // 貌似应该搞个链表，因为一个点可以重复挂N次，N个文件系统
     list_head_t d_vfsmnt;  // 所有挂载到这个目录的挂载点
 
@@ -234,28 +234,28 @@ struct dentry_operations {
     //
 };
 
-// 每当将一个存储设备安装到现有文件系统中的某个节点时，内核就要为之建立一个vfsmount结构
+// 每当将一个存储设备安装到现有文件系统中的某个节点时，内核就要为之建立一个mount结构
 // 这个结构中即包含着该设备的有关信息,也包含了安装点的信息
 // 系统中的每个文件系统，包括根设备的根文件系统,都要经过安装
 //
 // 在安装文件系统时内核主要做如下的事情
-// 创建一个vfsmount
+// 创建一个mount
 // 为被安装的设备创建一个superblock，并由该设备对应的文件系统来设置这个superblock
 // 为被安装的设备的根目录创建一个dentry
 // 为被安装的设备的根目录创建一个inode，由sb->sb_ops->read_inode来实现
 // 将superblock与被安装设备根目录的dentry关联
-// 将vfsmount与被安装设备的根目录dentry关联
+// 将mount与被安装设备的根目录dentry关联
 #define MAX_VFSMNT_NAME_LEN 32
-struct vfsmount {
+struct mount {
     dentry_t* mnt_point;          // 挂载点 dentry
     dentry_t* mnt_root;           // 设备根目录 dentry
     superblock_t* mnt_sb;         // 被安装的设备的superblock
-    struct vfsmount* mnt_parent;  // 如果多个设备挂载到同一个目录，则每个vfsmount的parent都指向同一个vfsmount
+    struct mount* mnt_parent;  // 如果多个设备挂载到同一个目录，则每个mount的parent都指向同一个mount
     // sb->sb_ops->read_inode得到被安装设备根目录的inode
 
-    list_head_t mnt_list;  // vfsmount 链表
+    list_head_t mnt_list;  // mount 链表
 
-    vfsmount_t* hash_next;
+    mount_t* hash_next;
 
     char mnt_devname[MAX_VFSMNT_NAME_LEN];
 
@@ -271,7 +271,9 @@ typedef struct fs_type fs_type_t;
 struct fs_type {
     const char* name;
     // superblock_t *(*read_super)(superblock_t *, void *);
-    int (*read_super)(fs_type_t* type, int flags, const char* name, void* data, vfsmount_t* mnt);
+    // TODO REMOVE read_super
+    int (*read_super)(fs_type_t* type, int flags, const char* name, void* data, mount_t* mnt);
+
     int flags;  // FS_REQUIRES_DEV or NODEV
     struct fs_type* next;
     // 同属于这个文件系统的所有超级块链表
@@ -308,8 +310,8 @@ dentry_t* dentry_alloc(dentry_t* parent, const qstr_t* s);
 void dentry_add(dentry_t* dentry, inode_t* inode);
 void dentry_attach_inode(dentry_t* dentry, inode_t* inode);
 
-vfsmount_t* vfsmnt_get(vfsmount_t* m);
-void vfsmnt_put(vfsmount_t* m);
+mount_t* vfsmnt_get(mount_t* m);
+void vfsmnt_put(mount_t* m);
 
 dentry_t* dentry_get(dentry_t* dentry);
 void dentry_get_locked(dentry_t* dentry);

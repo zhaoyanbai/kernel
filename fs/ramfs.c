@@ -160,7 +160,7 @@ int ramfs_fill_super_cb(superblock_t* sb, void* data) {
     return err;
 }
 
-int ramfs_read_super(fs_type_t* type, int flags, const char* name, void* data, vfsmount_t* mnt) {
+int ramfs_read_super(fs_type_t* type, int flags, const char* name, void* data, mount_t* mnt) {
     int ret = 0;
 
     ret = read_super_for_nodev(type, flags, data, ramfs_fill_super_cb, mnt);

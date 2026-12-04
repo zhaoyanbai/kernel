@@ -77,15 +77,6 @@ fs_type_t* vfs_find_filesystem(const char* name) {
 //     // superblock_t *sb = fs->read_super(NULL, NULL);
 // }
 
-/////////
-vfsmount_t* vfsmnt_get(vfsmount_t* m) {
-    panic("todo");
-    return NULL;
-}
-void vfsmnt_put(vfsmount_t* m) {
-    //
-    panic("todo");
-}
 
 int vfs_create(inode_t* dir, dentry_t* dentry, int mode, namei_t* ni) {
     int ret = 0;

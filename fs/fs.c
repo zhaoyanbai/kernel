@@ -33,7 +33,7 @@ unsigned int namei(const char* path) {
     return ext2_search_inpath(path);
 }
 
-vfsmount_t rootfs_vfsmount;
+mount_t rootfs_mount;
 
 dentry_t rootfs_root_dentry;
 

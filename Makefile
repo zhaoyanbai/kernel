@@ -48,7 +48,7 @@ CFLAGS	+= -DNR_TTYS=3
 CFLAGS	+= -DENABLE_BOOT_WAIT=0
 CFLAGS	+= -DENABLE_CLOCK_IRQ_WAIT=0
 
-SYSTEMMAP	:= System.map
+SYSTEMMAP	:= /tmp/System.map
 KERNELBIN	:= KERNEL.ELF
 LINKSCRIPT	:= scripts/link.ld
 
@@ -83,7 +83,7 @@ print_flags:
 ${KERNELBIN}: print_flags ${OBJS}
 	@echo 'LD ${KERNELBIN}'
 	@${LD} ${LDFLAGS} $(OBJS) -o $@ > $(SYSTEMMAP)
-	@nm -a $@ > kernel.sym
+	@nm -a $@ > /tmp/kernel.sym
 	rm kernel/setup.c.o
 
 %.S.o: %.S ${HEADER_FILES}

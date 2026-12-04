@@ -39,7 +39,7 @@ int set_anonymous_super(superblock_t* s, void* data) {
     return 0;
 }
 
-int read_super_for_nodev(fs_type_t* type, int flags, void* data, fill_super_cb_t fill_super, vfsmount_t* mnt) {
+int read_super_for_nodev(fs_type_t* type, int flags, void* data, fill_super_cb_t fill_super, mount_t* mnt) {
     int err = 0;
     superblock_t* s = 0;
 

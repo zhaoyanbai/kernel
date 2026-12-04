@@ -43,7 +43,7 @@ void follow_dotdot(namei_t* ni) {
 #else
     while (1) {
         dentry_t* dentry = NULL;
-        vfsmount_t* parent = NULL;
+        mount_t* parent = NULL;
 
         // 如果当前目录已经是根目录
         if (ni->dentry == current->dentry_root) {
@@ -60,16 +60,16 @@ void follow_dotdot(namei_t* ni) {
         }
 
         // 当前目录是挂载的根目录，这就需要找到挂载点的上一层目录
-        // 所以先找到挂载点的父挂载点vfsmount
+        // 所以先找到挂载点的父挂载点mount
         parent = ni->mnt->mnt_parent;
 
-        // 如果当前挂载点已经是最开始的挂载点vfsmount了
+        // 如果当前挂载点已经是最开始的挂载点mount了
         if (ni->mnt == parent) {
             return;
         }
 
         // 如果当前挂载点有父挂载点
-        // 就记录当前挂载点的dentry和它所在的挂载vfsmount
+        // 就记录当前挂载点的dentry和它所在的挂载mount
         dentry = ni->mnt->mnt_point;
         ni->dentry = dentry;
         ni->mnt = parent;
@@ -117,13 +117,13 @@ uint64_t compute_qstr_hash(qstr_t* q) {
     return q->hash;
 }
 
-int follow_down(dentry_t** dentry, vfsmount_t** vfsmnt) {
+int follow_down(dentry_t** dentry, mount_t** vfsmnt) {
     // assert(*dentry != NULL);
     // assert(*vfsmnt != NULL);
 
     // list_head_t *pos;
     // list_for_each(pos, &((*dentry)->d_vfsmnt)) {
-    //     vfsmount_t *tmp_mnt = list_entry(pos, vfsmount_t, mnt_clash);
+    //     mount_t *tmp_mnt = list_entry(pos, mount_t, mnt_clash);
     //     if (*vfsmnt == tmp_mnt->mnt_parent) {
     //         *vfsmnt = vfsmnt_get(tmp_mnt);
     //         vfsmnt_put(tmp_mnt->mnt_parent);
