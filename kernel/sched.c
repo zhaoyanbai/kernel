@@ -200,8 +200,8 @@ bool priority_readyq_has_higher_priority_task(int priority) {
 }
 
 void setup_tasks() {
-    INIT_LIST_HEAD(&all_tasks);
-    // INIT_LIST_HEAD(&ready_tasks);
+    list_init(&all_tasks);
+    // list_init(&ready_tasks);
 
     priority_readyq_init(&g_priority_readyq);
 
@@ -376,9 +376,9 @@ void task_set_wait() {
 void task_init_lists(task_t* t) {
     assert(t != NULL);
 
-    INIT_LIST_HEAD(&t->list);
-    INIT_LIST_HEAD(&t->ready_list);
-    INIT_LIST_HEAD(&t->waitq_list);
+    list_init(&t->list);
+    list_init(&t->ready_list);
+    list_init(&t->waitq_list);
 }
 
 void task_init_stats(task_t* t) {

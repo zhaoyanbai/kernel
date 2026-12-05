@@ -37,7 +37,7 @@ int vfs_register_filesystem(fs_type_t* fs) {
         return -EBUSY;
     }
 
-    INIT_LIST_HEAD(&fs->sbs);
+    list_init(&fs->sbs);
 
     fs_type_t* add = &file_systems;
 

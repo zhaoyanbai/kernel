@@ -180,7 +180,7 @@ void ide_pci_init(pci_device_t* pci) {
         // INIT_MUTEX(&ide_pci_controller[i].request_mutex);
         mutex_init(&ide_pci_controller[i].request_mutex);
         ide_pci_controller[i].request_queue.count = 0;
-        INIT_LIST_HEAD(&ide_pci_controller[i].request_queue.list);
+        list_init(&ide_pci_controller[i].request_queue.list);
         semaphore_init(&ide_pci_controller[i].request_queue.sem, 0);
         completion_init(&ide_pci_controller[i].intr_complete);
         ide_pci_controller[i].intr_complete.name = i == 0 ? "ide0_intr_complete" : "ide1_intr_complete";

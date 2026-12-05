@@ -109,8 +109,8 @@ found:
     page->index = 0;
     page->inuse = 0;
     page->freelist = NULL;
-    INIT_LIST_HEAD(&page->lru);
-    INIT_LIST_HEAD(&page->list);
+    list_init(&page->lru);
+    list_init(&page->list);
     page->mapping = NULL;
     // page->private = 0;
 
@@ -206,7 +206,7 @@ void init_buddy_system() {
     memset(&buddy_system, 0, sizeof(buddy_system));
 
     for (i = 0; i < MAX_ORDER; ++i) {
-        INIT_LIST_HEAD(&(buddy_system.free_area[i].free_list));
+        list_init(&(buddy_system.free_area[i].free_list));
     }
 
     // init page map
@@ -228,7 +228,7 @@ void init_buddy_system() {
         memset((void*)page, 0, sizeof(page_t));
         page->private = 0;
         page->index = i;
-        INIT_LIST_HEAD(&(page->lru));
+        list_init(&(page->lru));
         ClearPagePrivate(page);
     }
 

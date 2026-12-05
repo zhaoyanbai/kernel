@@ -24,12 +24,6 @@ typedef struct list_head {
 #define LIST_HEAD_INIT(name) {&(name), &(name)}
 #define LIST_HEAD(name) list_head_t name = LIST_HEAD_INIT(name)
 
-#define INIT_LIST_HEAD(ptr)  \
-    do {                     \
-        (ptr)->next = (ptr); \
-        (ptr)->prev = (ptr); \
-    } while (0)
-
 #define list_entry(ptr, type, member) ((type*)((char*)(ptr) - (unsigned long)(&((type*)0)->member)))
 
 #define list_first_entry(ptr, type, member) list_entry((ptr)->next, type, member)
@@ -43,6 +37,11 @@ typedef struct list_head {
     for (pos = list_entry((head)->next, typeof(*pos), member),    \
         tmp = list_entry(pos->member.next, typeof(*pos), member); \
          &pos->member != (head); pos = tmp, tmp = list_entry(tmp->member.next, typeof(*tmp), member))
+
+static inline void list_init(list_head_t* head) {
+    head->next = head;
+    head->prev = head;
+}
 
 static inline void _list_add(list_head_t* pnew, list_head_t* prev, list_head_t* next) {
     next->prev = pnew;
@@ -70,13 +69,9 @@ static inline void list_del(list_head_t* entry) {
 
 static inline void list_del_init(list_head_t* entry) {
     _list_del(entry->prev, entry->next);
-    INIT_LIST_HEAD(entry);
+    list_init(entry);
 }
 
 static inline int list_empty(list_head_t* head) {
     return head->next == head;
-}
-
-static inline void list_init(list_head_t* head) {
-    INIT_LIST_HEAD(head);
 }

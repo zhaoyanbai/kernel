@@ -59,7 +59,7 @@ bool kmem_cache_init(kmem_cache_t* cache, const char* name, size_t size, size_t 
     cache->align = align;
     cache->page = 0;
     cache->partial_cnt = 0;
-    INIT_LIST_HEAD(&(cache->partial));
+    list_init(&(cache->partial));
 
     if (!calculate_params(cache)) {
         goto err;

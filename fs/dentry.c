@@ -75,9 +75,9 @@ dentry_t* dentry_alloc(dentry_t* parent, const qstr_t* s) {
         dentry->d_parent = dentry;
     }
 
-    INIT_LIST_HEAD(&dentry->d_child);
-    INIT_LIST_HEAD(&dentry->d_subdirs);
-    INIT_LIST_HEAD(&dentry->d_hash);
+    list_init(&dentry->d_child);
+    list_init(&dentry->d_subdirs);
+    list_init(&dentry->d_hash);
 
     dentry->d_sb = NULL;
     dentry->d_inode = NULL;
@@ -253,7 +253,7 @@ void dentry_cache_init() {
 // 	if (atomic_read(&dentry->d_count) == 1) {
 // 		dentry_stat.nr_unused--;
 // 		list_del(&dentry->d_lru);
-// 		INIT_LIST_HEAD(&dentry->d_lru);		/* make "list_empty()" work */
+// 		list_init(&dentry->d_lru);		/* make "list_empty()" work */
 // 	}
 // 	return dentry;
 // }

@@ -29,7 +29,7 @@ mount_t* alloc_mount(const char* name) {
         return 0;
     }
 
-    INIT_LIST_HEAD(&mnt->mnt_list);
+    list_init(&mnt->mnt_list);
     strncpy(mnt->mnt_devname, name, MAX_VFSMNT_NAME_LEN);
 
     assert(mnt->hash_next == 0);

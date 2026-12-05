@@ -16,7 +16,7 @@
 disk_request_queue_t disk_request_queue;
 
 void init_disk_request_queue() {
-    INIT_LIST_HEAD(&disk_request_queue.list);
+    list_init(&disk_request_queue.list);
     mutex_init(&disk_request_queue.mutex);
     semaphore_init(&disk_request_queue.sem, 0);
 }

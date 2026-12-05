@@ -26,8 +26,8 @@ static superblock_t* alloc_super(fs_type_t* type) {
     static sb_operations_t default_sb_ops;
 
     s->sb_ops = &default_sb_ops;
-    INIT_LIST_HEAD(&s->sb_list);
-    INIT_LIST_HEAD(&s->sb_instance);
+    list_init(&s->sb_list);
+    list_init(&s->sb_instance);
 
     return s;
 }
