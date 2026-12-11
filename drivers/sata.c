@@ -358,5 +358,5 @@ void sata_read_identify_string(const uint16_t* identify, int bgn, int end, char*
         buf[2 * i + 0] = p[1];
         p += 2;
     }
-    buf[i] = 0;
+    buf[2 * i] = 0;
 }
