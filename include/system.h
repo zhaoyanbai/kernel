@@ -149,6 +149,8 @@ typedef struct system {
 
     block_device_t* root_dev;
 
+    int cpu_count;
+
     //
     uint32_t ap_cpuid;
 

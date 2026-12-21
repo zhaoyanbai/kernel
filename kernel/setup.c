@@ -84,6 +84,11 @@ void wait_ap_boot() {
     wakeup_ap(ap_code_addr);
 
     printk("wait AP ready...\n");
+    assert(system.cpu_count >= 1);
+    if (system.cpu_count == 1) {
+        printk("only one CPU, no need to wait AP boot\n");
+        return;
+    }
     extern bool ap_ready();
     while (!ap_ready()) {
         asm("pause");

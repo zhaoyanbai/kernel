@@ -80,8 +80,16 @@ void parse_madt(vaddr_t addr) {
             uint8_t cpu_id = ptr[2];
             uint8_t apic_id = ptr[3];
             uint32_t flags = *(uint32_t*)(ptr + 4);
-            if (1 == flags) {
+            // flags
+            // bit 0[Enabled]: 置位表示这颗处理器现在能用
+            // bit 1[Online Capable]:
+            //      bit 0置位时，此位保留，必须为0;
+            //      bit 0为0且此位置位时，表示当前没在线，但操作系统运行后可以把它拉起来(热插拔)
+            // 其它位必需为0
+            // 但有的固件会违反bit 0置位，bit 1必须为0的规则，这里按处理器在线处理
+            if (1 == (1 & flags)) {
                 lapic_cnt++;
+                system.cpu_count++;
                 printk("LAPIC cpu %u apic %u flags %08x\n", cpu_id, apic_id, flags);
             } else {
                 printk("LAPIC cpu %u apic %u flags %08x [disabled]\n", cpu_id, apic_id, flags);

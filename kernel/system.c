@@ -28,8 +28,12 @@
 #include <linkage.h>
 #include <pci.h>
 
-system_t system;
-tss_t tss;
+system_t system = {
+    0,
+};
+tss_t tss = {
+    0,
+};
 
 desc_t ALIGN8 idt[NIDT];
 desc_t ALIGN8 gdt[NGDT];
