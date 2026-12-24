@@ -14,8 +14,6 @@
 ap_boot_bgn:
 ap_realmode_base:
 ap_real_mode_entry:
-    nop # 多AP启动时的锁的位置, 当然不加这个nop指令也行, 加在这里清晰一点
-
     cli
 
     wbinvd # 将CPU缓存写回主内存并使缓存失效
@@ -28,17 +26,20 @@ ap_real_mode_entry:
     movw    %bx, %ss
 
     xorb    %al, %al
-    lock xchgb %al, %ds:0x00    # 就是最开始nop指令的位置
+    lock xchgb %al, ap_lock - ap_realmode_base
     cmpb    $0x00, %al
     jne     1f # 段内短跳
 
+
+2:
     # 如果没拿到锁, 则代表是第2个及以后的AP, 对这些AP直接hlt, 不再需要
     cli
-2:
+
     nop
     nop
-    #jmp 2b
+
     hlt
+    jmp 2b # 防止hlt被 NMI/SMI 唤醒
 
 # 如果拿到锁, 则代表是第一个AP, 继续执行
 1:
@@ -151,6 +152,8 @@ ap_gdtr:
     ap_gdtr_limit: .word ap_gdt_end-ap_gdt
     ap_gdtr_base:  .long ap_gdt # 在BSP复制代码后会动态调整
 
+ap_lock:
+    .byte 1
 
 # 此处定义8个GDT项, 参考ap.c里的AP_GDT_CNT
 .align 32
