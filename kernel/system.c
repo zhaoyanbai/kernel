@@ -31,6 +31,7 @@
 system_t system = {
     .bsp_apic_id = -1,
     .ap_apic_id = -1,
+    .ap_ready = false,
 };
 tss_t tss = {
     0,

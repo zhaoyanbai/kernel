@@ -219,9 +219,14 @@ void ap_kernel_entry() {
     lapic->write(LAPIC_LVT_TIMER, LAPIC_TIMER_MODE_PERIODIC | (0x20 + ap_lapic_irq));
 #endif
 
+    // 目前还是广播唤醒，因此这里的ap_apic_id和system.ap_apic_id可能不是同一个
     uint32_t ap_apic_id = lapic->get_lapic_id();
-    printk("AP APIC CPU id: %d\n", ap_apic_id);
-    system.ap_apic_id = ap_apic_id;  // 这之后不能再printk了
+    printk("SELECTED AP APIC ID: %d\n", system.ap_apic_id);
+    printk("RUNNING AP APIC ID: %d\n", ap_apic_id);
+    assert(system.ap_apic_id >= 0);
+    assert(system.ap_apic_id != system.bsp_apic_id);
+    // 这之后不能再printk了
+    system.ap_ready = true;
     asm("sti;");
 
     const char* title = "KERNEL MONITOR";
@@ -232,7 +237,7 @@ void ap_kernel_entry() {
 }
 
 bool ap_ready() {
-    return system.ap_apic_id != 0;
+    return system.ap_ready;
 }
 
 uint64_t ap_pit_ticks = 0;
