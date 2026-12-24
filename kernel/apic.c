@@ -34,20 +34,12 @@ void apic_write_lapic(uint32_t offset, uint32_t value) {
     *(volatile uint32_t*)(base + offset) = value;
 }
 
-void apic_write64_lapic(uint32_t offset, uint64_t value) {
-    assert(offset < PAGE_SIZE);
-    assert((offset % 8) == 0);
-#if 1
-    uint8_t* base = (uint8_t*)fixid_to_vaddr(FIX_LAPIC_BASE);
-    *(volatile uint64_t*)(base + offset) = value;
-#else
-    // 在bochs上得用下面这段代码，否则会提示
-    // PANIC
-    // Device: [APIC0 ]
-    // Message: APIC write at unaligned address 0x0000fee00304
-    uint8_t* base = (uint8_t*)fixid_to_vaddr(FIX_LAPIC_BASE);
-    *(volatile uint32_t*)(base + offset) = (uint32_t)value;
-#endif
+void apic_write_icr_lapic(uint64_t value) {
+    // 这里有两点需要注意
+    // 1. 必须先写HIGH，再写LOW，写了LOW之后，会立即触发发送IPI
+    // 2. HIGH和LOW的偏移分别是0x10、0x00，而不是0x04、0x00，所以不能用*(uint64_t*)的方法写入
+    apic_write_lapic(LAPIC_ICR_HIGH, (uint32_t)(value >> 32));
+    apic_write_lapic(LAPIC_ICR_LOW, (uint32_t)(value));
 }
 
 uint32_t apic_get_lapic_id() {
@@ -60,7 +52,7 @@ static lapic_t apic_lapic = {
     .x2apic = false,
     .read = apic_read_lapic,
     .write = apic_write_lapic,
-    .write64 = apic_write64_lapic,
+    .write_icr = apic_write_icr_lapic,
     .get_lapic_id = apic_get_lapic_id,
 };
 
@@ -76,9 +68,8 @@ void x2apic_write_lapic(uint32_t offset, uint32_t value) {
     write_msr32(msr, value);
 }
 
-void x2apic_write64_lapic(uint32_t offset, uint64_t value) {
-    assert(offset < PAGE_SIZE);
-    uint32_t msr = apic_offset_to_msr(offset);
+void x2apic_write_icr_lapic(uint64_t value) {
+    uint32_t msr = apic_offset_to_msr(LAPIC_ICR);
     write_msr(msr, value);
 }
 
@@ -92,7 +83,7 @@ static lapic_t x2apic_lapic = {
     .x2apic = true,
     .read = x2apic_read_lapic,
     .write = x2apic_write_lapic,
-    .write64 = x2apic_write64_lapic,
+    .write_icr = x2apic_write_icr_lapic,
     .get_lapic_id = x2apic_get_lapic_id,
 };
 
@@ -387,12 +378,6 @@ void wakeup_ap(paddr_t paddr) {
     // 在32位系统下ICR寄存器要先写高32位，再写低32位
     // 如果低32位数据写入那么处理器会立即发送IPI消息
     //
-    // 这里为什么要单独写个write64?
-    // 因为ICR是一个64位寄存器，对于apic的内存映射的方式没有问题，只要保证先写高32位再写低32位就可以了
-    // 但是对于x2apic的MSR的情况就不一样了，因为ICR的MSR地址只有0x830，是没有也不能访问0x831的
-    // 在lapic->write函数里只实现了按32位写数据
-    // 所以如果尝试写LAPIC_ICR_HIGH的话，就会在x2apic_write_lapic里通过apic_offset_to_msr得到0x831的MSR地址
-    // 所以就干脆写个写64位数据的函数
 
     // INIT IPI
     uint64_t init_ipi = id;
@@ -403,7 +388,7 @@ void wakeup_ap(paddr_t paddr) {
     init_ipi |= ((0b0) << 11);   // 目标模式: 0=物理模式 1=逻辑模式
     init_ipi |= ((0b101) << 8);  // 投递模式: 101=INIT, 110=START UP
     init_ipi |= ((0x00) << 0);   // 中断向量，在STARTUP IPI中代表地址0xMM00:0000 -> 0xMM00*16+0x0000=0xMM000
-    lapic->write64(LAPIC_ICR, init_ipi);
+    lapic->write_icr(init_ipi);
     printk("INIT IPI %016x\n", init_ipi);
 
     for (int i = 0; i < 1000 * 10000; i++) {
@@ -419,7 +404,7 @@ void wakeup_ap(paddr_t paddr) {
     startup_ipi |= ((0b0) << 11);   // 目标模式: 0=物理模式 1=逻辑模式
     startup_ipi |= ((0b110) << 8);  // 投递模式: 101=INIT, 110=START UP
     startup_ipi |= ((pfn) << 0);    // 中断向量，在STARTUP IPI中代表地址0xMM00:0000 -> 0xMM00*16+0x0000=0xMM000
-    lapic->write64(LAPIC_ICR, startup_ipi);
+    lapic->write_icr(startup_ipi);
     printk("STARTUP[0] IPI %016x\n", startup_ipi);
 
     for (int i = 0; i < 1000 * 10000; i++) {
@@ -429,7 +414,7 @@ void wakeup_ap(paddr_t paddr) {
 #if 0
     // 在调试的时候，如果在ap_boot.S的入口处写hlt，它会hlt的AP继续执行
     // intel 要求至少发两次
-    lapic->write64(LAPIC_ICR, startup_ipi);
+    lapic->write_icr(startup_ipi);
     printk("STARTUP[1] IPI %016x\n", startup_ipi);
 #endif
 

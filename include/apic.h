@@ -103,7 +103,7 @@ typedef struct lapic {
 
     uint32_t (*read)(uint32_t reg_offset);
     void (*write)(uint32_t reg_offset, uint32_t value);
-    void (*write64)(uint32_t reg_offset, uint64_t value);
+    void (*write_icr)(uint64_t value);
 
     uint32_t (*get_lapic_id)();
 } lapic_t;
