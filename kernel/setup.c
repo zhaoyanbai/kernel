@@ -19,6 +19,7 @@
 #include <system.h>
 #include <vt.h>
 #include <hpet.h>
+#include <cpuid.h>
 
 extern void init_mm();
 extern void init_buffer();
@@ -96,6 +97,15 @@ void wait_ap_boot() {
     printk("AP ready\n");
 }
 
+void get_bsp_apic_id() {
+    cpuid_regs_t r;
+    r = cpuid(1);
+    int core_cnt = ((r.ebx & 0x00FF0000) >> 16);
+    printk(" x %d cores\n", core_cnt);
+    system.bsp_apic_id = ((r.ebx >> 24) & 0xFF);
+    printk("BSP APIC ID: %u\n", system.bsp_apic_id);
+}
+
 void setup_kernel() {
     printk("sysenter esp mode: fixed to &tss.esp0\n");
 
@@ -138,6 +148,8 @@ void setup_kernel() {
 
     setup_i8254(100);
     setup_irqs();
+
+    get_bsp_apic_id();
 
 #if 1
     void init_acpi();

@@ -29,7 +29,8 @@
 #include <pci.h>
 
 system_t system = {
-    0,
+    .bsp_apic_id = -1,
+    .ap_apic_id = -1,
 };
 tss_t tss = {
     0,

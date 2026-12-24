@@ -150,9 +150,8 @@ typedef struct system {
     block_device_t* root_dev;
 
     int cpu_count;
-
-    //
-    uint32_t ap_cpuid;
+    int bsp_apic_id;
+    int ap_apic_id;  // 只记一个，因为目前只需要一个AP来运行
 
     // 按理这些信息应该按CPU存储，简化实现
     lapic_t* lapic;

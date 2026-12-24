@@ -66,6 +66,9 @@ void parse_madt(vaddr_t addr) {
     uint32_t ioapic_cnt = 0;
     uint32_t lapic_cnt = 0;
 
+    assert(system.bsp_apic_id != -1);  // 确认已经获取过bsp apic id了
+    assert(system.ap_apic_id == -1);   // 确认ap apic id还没有初始化
+
     while (ptr < end) {
         uint8_t type = ptr[0];    // 条目类型
         uint8_t length = ptr[1];  // 条目长度
@@ -90,9 +93,13 @@ void parse_madt(vaddr_t addr) {
             if (1 == (1 & flags)) {
                 lapic_cnt++;
                 system.cpu_count++;
-                printk("LAPIC cpu %u apic %u flags %08x\n", cpu_id, apic_id, flags);
+                printk("LAPIC cpu %u APIC ID %u flags %08x\n", cpu_id, apic_id, flags);
+                // 选出除BSP外，APIC ID最小的AP
+                if (system.bsp_apic_id != apic_id && (system.ap_apic_id == -1 || system.ap_apic_id > apic_id)) {
+                    system.ap_apic_id = apic_id;
+                }
             } else {
-                printk("LAPIC cpu %u apic %u flags %08x [disabled]\n", cpu_id, apic_id, flags);
+                printk("LAPIC cpu %u APIC ID %u flags %08x [disabled]\n", cpu_id, apic_id, flags);
             }
         } break;
         case 1: {  // IO APIC
@@ -132,6 +139,14 @@ void parse_madt(vaddr_t addr) {
             break;
         }
         ptr += length;
+    }
+
+    if (system.ap_apic_id == -1) {
+        printk("no AP selected\n");
+    } else {
+        printk("selected AP APIC ID %d\n", system.ap_apic_id);
+        assert(system.ap_apic_id != system.bsp_apic_id);
+        assert(system.ap_apic_id >= 0);
     }
 }
 
