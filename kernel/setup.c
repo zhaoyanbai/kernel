@@ -69,7 +69,7 @@ void wait_ap_boot() {
     }
     extern bool ap_ready();
     while (!ap_ready()) {
-        asm("pause");
+        asm("pause" ::: "memory");
     }
     printk("AP ready\n");
 }

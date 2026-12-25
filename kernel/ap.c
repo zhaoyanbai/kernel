@@ -237,6 +237,7 @@ void ap_kernel_entry() {
     assert(system.ap_apic_id >= 0);
     assert(system.ap_apic_id != system.bsp_apic_id);
     // 这之后不能再printk了
+    mb();  // 编译屏障，防止编译器优化时将赋值语句顺序重排
     system.ap_ready = true;
     asm("sti;");
 
