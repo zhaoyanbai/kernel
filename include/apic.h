@@ -62,6 +62,30 @@
 
 #define LAPIC_ESR 0x280
 #define LAPIC_LVT_CMCI 0x2F0
+// ICR: Interrupt Command Register
+// bit[63:32] [Destination] 中断投递目标APIC ID。x2APIC是完整的32位ID; xAPIC只用最高的8位，即63:56
+// bit[31:20] [Reserved] 0
+// bit[19:18] [Destination Shorthand] 目标速记方式，用预定义的简写直接指定接收者的范围，或称'目标简写' ?
+//          00: 使用Destination字段指定目标，非00的值忽略Destination字段的值
+//          01: 只发给自己
+//          10: 发送给所有CPU，包括自己
+//          11: 发送给所有CPU，不包括自己
+// bit[17:16] [Reserved] 0
+// bit[15] [Trigger Mode] 0:边沿; 1:电平
+// bit[14] [Level] 0:De-assert; 1:Assert
+// bit[13] [Reserved] 0
+// bit[12] [Delivery Status] 只读状态位. 0:空闲; 1:发送挂起. 写的时候填0
+// bit[11] [Destination Mode] 0:物理模式; 1:逻辑模式
+// bit[10:8] [DeliveryMode]
+//          000: Fixed              普通固定向量中断
+//          001: Lowest Priority    最低优先级投递
+//          010: SMI                系统管理中断
+//          011: Reserved
+//          100: NMI
+//          101: INIT               INIT IPI，向量号忽略
+//          110: Startup            STARTUP IPI(SIPI)，向量号是启动地址页号
+//          111: Reserved
+// bit[7:0] [Vector] 中断向量，或SIPI的启动页号
 #define LAPIC_ICR 0x300
 #define LAPIC_ICR_LOW (LAPIC_ICR + 0x00)
 #define LAPIC_ICR_HIGH (LAPIC_ICR + 0x10)

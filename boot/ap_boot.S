@@ -7,12 +7,12 @@
  * ------------------------------------------------------------------------
  */
 
+# 只写"ax"不写"awx"也没事，因为这段代码会被复制到低端内存以实模式运行
+# 1. 实模式是没有分页写保护
+# 2. 内核把低端内存也映射成了可写
+.section .ap_boot, "ax", @progbits
 .code16
-.global ap_boot_bgn
-.global ap_boot_end
 .align 0x1000
-ap_boot_bgn:
-ap_realmode_base:
 ap_real_mode_entry:
     cli
 
@@ -20,13 +20,12 @@ ap_real_mode_entry:
 
     xorl    %ebx, %ebx
 
-    movw    %cs, %bx
     movw    %bx, %ds
     movw    %bx, %es
     movw    %bx, %ss
 
     xorb    %al, %al
-    lock xchgb %al, ap_lock - ap_realmode_base
+    lock xchgb %al, ap_lock
     cmpb    $0x00, %al
     jne     1f # 段内短跳
 
@@ -41,20 +40,12 @@ ap_real_mode_entry:
     hlt
     jmp 2b # 防止hlt被 NMI/SMI 唤醒
 
-# 如果拿到锁, 则代表是第一个AP, 继续执行
+    # 如果拿到锁, 则代表是第一个AP, 继续执行
 1:
-    # 算出ap_realmode_base的线性地址
-    # 要把这个值传进保护模式
-    shl     $4, %ebx
-
     # 将sp指向本页的末尾的位置
-    # 这里不能写成 movl    %ebx, %esp; addl    $0x1000, %esp
-    # 因为目前sp还是搭配ss来用的
-    movl    $0x1000, %esp # ss:sp --> ss*16 + 0x1000
-    #pushl   $0x12345678
-    #popl    %eax
+    movl    $(ap_real_mode_entry+0x1000), %esp
 
-    lgdt    ap_gdtr - ap_realmode_base
+    lgdt    ap_boot_gdtr
 
     # enable PE
     movl    %cr0,%eax
@@ -66,8 +57,7 @@ ap_real_mode_entry:
 .flush:
 
     # ljmpl 的前后两个l都很重要
-    ljmpl    *(ap_code32_entry_address - ap_realmode_base)
-
+    ljmpl   $0x08, $ap_code32_entry
 
 .code32
 .align 32
@@ -101,10 +91,32 @@ ap_code32_entry:
     leal    ap_code32_real_entry, %eax
     jmp     *%eax
 
+
+.align 32
+ap_boot_gdtr:
+    ap_boot_gdtr_limit: .word ap_boot_gdt_end - ap_boot_gdt - 1
+    ap_boot_gdtr_base:  .long ap_boot_gdt
+
+.align 32
+#.global ap_boot_gdt
+ap_boot_gdt:
+ap_boot_empty:   .long    0x00000000, 0x00000000
+ap_boot_code:    .long    0x0000FFFF, 0x00CF9B00
+ap_boot_data:    .long    0x0000FFFF, 0x00CF9300
+ap_boot_tss:     .long    0x00000000, 0x00000000
+ap_boot_gdt_end:
+
+ap_lock:
+    .byte 1
+
+
 # 虽然下面的代码也会被复制到小于1MB的内存
 # 但是它不会在那里被执行, 而是会在大于1MB的物理内存(也就是在它原来的位置), 并且是内核的地址空间执行
 # 也就是说他们在内核的原来的地址执行
 # 当然也可以把它搬到ap_boot_end之后, 这样它就不会被复制到小于1MB的内存里了
+.section .text, "ax", @progbits
+.align 32
+.code32
 ap_code32_real_entry:
 
     nop
@@ -138,22 +150,12 @@ ap_code32_real_entry:
 
 
 .align 32
-.global ap_code32_entry_address
-ap_code32_entry_address:    .long ap_code32_entry # 在BSP复制代码后会动态调整
-                            .word 0x0008, 0x0000
-
-# 下面的定义会一鱼两吃 [也会复制两份]:
-#   1. 在实模式式下用一次 [只不过BSP复制到1MB以下的内存会稍作调整]
-#   2. 在保护模式下用一次 [因为加载了最终的页目录就无法以一一映射的方式访问这段实模式内存]
-.align 32
 .global ap_gdtr
 .global ap_gdtr_base
 ap_gdtr:
-    ap_gdtr_limit: .word ap_gdt_end-ap_gdt
+    ap_gdtr_limit: .word ap_gdt_end - ap_gdt - 1
     ap_gdtr_base:  .long ap_gdt # 在BSP复制代码后会动态调整
 
-ap_lock:
-    .byte 1
 
 # 此处定义8个GDT项, 参考ap.c里的AP_GDT_CNT
 .align 32
@@ -168,5 +170,3 @@ pad1:       .long    0x00000000, 0x00000000
 pad2:       .long    0x00000000, 0x00000000
 pad3:       .long    0x00000000, 0x00000000
 ap_gdt_end:
-
-ap_boot_end:

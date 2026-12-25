@@ -81,6 +81,17 @@ SECTIONS
     }
     . = ring3_data_lma + SIZEOF(.ring3_data);
 
+    /* ap boot code */
+    . = ALIGN(0x1000);
+    ap_boot_lma = .;
+    .ap_boot 0x1000 : AT(ap_boot_lma) {
+        ap_boot_bgn = .;
+        *(.ap_boot)
+        ap_boot_end = .;
+    }
+    . = ap_boot_lma + SIZEOF(.ap_boot);
+
+
     . = ALIGN(0x1000);
     /* . = kernel_begin; */
     . += kernel_virtual_addr_start;

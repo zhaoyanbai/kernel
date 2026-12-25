@@ -39,7 +39,7 @@ void apic_write_icr_lapic(uint64_t value) {
     // 1. 必须先写HIGH，再写LOW，写了LOW之后，会立即触发发送IPI
     // 2. HIGH和LOW的偏移分别是0x10、0x00，而不是0x04、0x00，所以不能用*(uint64_t*)的方法写入
     apic_write_lapic(LAPIC_ICR_HIGH, (uint32_t)(value >> 32));
-    apic_write_lapic(LAPIC_ICR_LOW, (uint32_t)(value));
+    apic_write_lapic(LAPIC_ICR_LOW, (uint32_t)(value & 0xFFFFFFFF));
 }
 
 uint32_t apic_get_lapic_id() {

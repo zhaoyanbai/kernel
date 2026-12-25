@@ -20,6 +20,7 @@
 #include <vt.h>
 #include <hpet.h>
 #include <cpuid.h>
+#include <page.h>
 
 extern void init_mm();
 extern void init_buffer();
@@ -43,6 +44,15 @@ extern void reboot();
 const char* version = "KERNEL v" VERSION " @" BUILDER " [" __DATE__ " " __TIME__ "]";
 
 void prepare_ap_code(paddr_t paddr) {
+    extern char ap_boot_lma[];
+    extern char ap_boot_bgn[];
+    extern char ap_boot_end[];
+
+    printk("ap_boot_lma: %08x, ap_boot_bgn: %08x, ap_boot_end: %08x\n", ap_boot_lma, ap_boot_bgn, ap_boot_end);
+
+    int size = ap_boot_end - ap_boot_bgn;
+    memcpy((void*)pa2va(paddr), (void*)pa2va(ap_boot_lma), size);
+#if 0
     // 注意: 最开始时AP是运行在实模式
     paddr += KERNEL_VADDR_BASE;
     // *(volatile uint8_t*)(paddr + 0) = 0x90;
@@ -75,6 +85,7 @@ void prepare_ap_code(paddr_t paddr) {
     dst = (uint32_t*)(paddr + (uint32_t)(&ap_gdtr_base) - (uint32_t)(&ap_boot_bgn));
     (*dst) -= (uint32_t)(&ap_boot_bgn);
     (*dst) += (paddr - KERNEL_VADDR_BASE);
+#endif
 }
 
 void wait_ap_boot() {

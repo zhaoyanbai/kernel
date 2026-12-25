@@ -65,11 +65,8 @@ uint32_t ap_get_kernel_esp() {
 
 void ap_kernel_entry() {
     // 进入内核空间后要加载原来已经在内核空间的ap_gdt
-    // 之前加载的被复制到1MB以下的ap_gdt需要废弃，因为它已经在内核地址空间之外了
-    // 虽然他们是同一个ap_gdt
-    extern char ap_gdtr;
-    // 最简单的写 asm("lgdt ap_gdtr"); 但是c编译器不通过
-    asm("lgdt %0" ::"m"(ap_gdtr));
+    extern char ap_gdtr[];
+    asm("lgdt ap_gdtr" : : "m"(ap_gdtr));
 
     // tss
     // AP 暂时不服务用户特权级 所以暂时用不到tss
