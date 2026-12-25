@@ -140,11 +140,11 @@ void ap_kernel_entry() {
 
     uint32_t apic_base = 0;
     apic_base = read_msr32(MSR_IA32_APIC_BASE);
-    apic_base |= (1 << 11);
+    apic_base |= (1 << 11);  // 启用当前处理器的 Local APIC
     if (lapic->x2apic) {
-        apic_base |= (1 << 10);
-        write_msr(MSR_IA32_APIC_BASE, apic_base);
+        apic_base |= (1 << 10);  // 启用x2APIC模式
     }
+    write_msr(MSR_IA32_APIC_BASE, apic_base);
 
     uint32_t lapic_svr = lapic->read(LAPIC_SVR);
     lapic_svr |= (1 << 8);    // 启用LAPIC

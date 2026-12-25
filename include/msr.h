@@ -19,10 +19,15 @@
 
 #include <types.h>
 
-// APIC的基地址寄存器
-// bit[8][BSP] 指示当前处理器是否为引导处理器
+// bit[10][EXTD] 启用x2APIC模式
 // bit[11][EN] 控制APIC和xAPIC模式的开启与关闭
 // bit[12:MAXPHYADDR] 用于配置APIC寄存器组的物理基地址
+//
+// 关于[EN][EXTD]两个位
+// 00: 禁用
+// 01: 非法，会触发#GP
+// 10: xAPIC模式(MMIO访问)
+// 11: x2APIC模式(MSR访问)
 #define MSR_IA32_APIC_BASE 0x1B
 
 #define MSR_SYSENTER_CS 0x174
