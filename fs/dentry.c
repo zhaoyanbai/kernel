@@ -236,29 +236,3 @@ void dentry_cache_init() {
         mutex_init(&dhe->mutex);
     }
 }
-
-// static __inline__ struct dentry * dget(struct dentry *dentry)
-// {
-// 	if (dentry) {
-// 		if (!atomic_read(&dentry->d_count))
-// 			BUG();
-// 		atomic_inc(&dentry->d_count);
-// 	}
-// 	return dentry;
-// }
-
-// static inline struct dentry * __dget_locked(struct dentry *dentry)
-// {
-// 	atomic_inc(&dentry->d_count);
-// 	if (atomic_read(&dentry->d_count) == 1) {
-// 		dentry_stat.nr_unused--;
-// 		list_del(&dentry->d_lru);
-// 		list_init(&dentry->d_lru);		/* make "list_empty()" work */
-// 	}
-// 	return dentry;
-// }
-
-// struct dentry * dget_locked(struct dentry *dentry)
-// {
-// 	return __dget_locked(dentry);
-// }

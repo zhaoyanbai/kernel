@@ -32,8 +32,6 @@ mount_t* alloc_mount(const char* name) {
     list_init(&mnt->mnt_list);
     strncpy(mnt->mnt_devname, name, MAX_VFSMNT_NAME_LEN);
 
-    assert(mnt->hash_next == 0);
-
     return mnt;
 }
 
@@ -45,6 +43,8 @@ mount_t* vfs_create_mount(fs_type_t* type, int flags, const char* name, void* da
 
     mnt = alloc_mount(name);
 
+    mnt->mnt_layer = 0;
+
     ret = type->mount(type, flags, name, data, &mnt->mnt_root);
 
     assert(ret == 0);
@@ -54,12 +54,46 @@ mount_t* vfs_create_mount(fs_type_t* type, int flags, const char* name, void* da
     assert(mnt->mnt_sb != 0);
     assert(mnt->mnt_root != 0);
 
-    mnt->mnt_point = mnt->mnt_root;
     mnt->mnt_parent = mnt;
 
-    list_add(&mnt->mnt_list, &g_mounts);
-
     return mnt;
+}
+
+int vfs_find_max_mnt_layer(dentry_t* dentry) {
+    // 遍历 g_mounts 链表，找到 mnt_point 为 dentry 的 mount 的最大的 mnt_layer
+    int mnt_layer = -1;
+    ENTER_CRITICAL_ZONE();
+    list_head_t* p;
+    list_for_each(p, &g_mounts) {
+        mount_t* m = list_entry(p, mount_t, mnt_list);
+        assert(m != NULL);
+
+        if (m->mnt_point == dentry) {
+            assert(m->mnt_layer >= 0);
+            assert(mnt_layer != m->mnt_layer);
+            if (mnt_layer < m->mnt_layer) {
+                mnt_layer = m->mnt_layer;
+            }
+        }
+    }
+    LEAVE_CRITICAL_ZONE();
+
+    return mnt_layer;
+}
+
+void vfs_attach_mount(mount_t* mnt, dentry_t* dentry) {
+    assert(mnt != NULL);
+    assert(dentry != NULL);
+
+    // 遍历 g_mounts 链表，找到 mnt_point 为 dentry 的 mount 的最大的 mnt_layer
+    int mnt_layer = vfs_find_max_mnt_layer(dentry);
+
+    mnt->mnt_point = dentry;
+    mnt->mnt_layer = mnt_layer + 1;
+
+    ENTER_CRITICAL_ZONE();
+    list_add(&mnt->mnt_list, &g_mounts);
+    LEAVE_CRITICAL_ZONE();
 }
 
 void init_mount() {
@@ -77,6 +111,12 @@ void mount_root() {
     assert(mnt != NULL);
 
     assert(mnt->mnt_root != NULL);
+
+    mnt->mnt_point = mnt->mnt_root;
+
+    ENTER_CRITICAL_ZONE();
+    list_add(&mnt->mnt_list, &g_mounts);
+    LEAVE_CRITICAL_ZONE();
 
     current->root.mnt = mnt;
     current->root.dentry = mnt->mnt_root;

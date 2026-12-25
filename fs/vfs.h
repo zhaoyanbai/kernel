@@ -246,6 +246,7 @@ struct dentry_operations {
 // 将mount与被安装设备的根目录dentry关联
 #define MAX_VFSMNT_NAME_LEN 32
 struct mount {
+    int mnt_layer;
     dentry_t* mnt_point;       // 挂载点 dentry
     dentry_t* mnt_root;        // 设备根目录 dentry
     superblock_t* mnt_sb;      // 被安装的设备的superblock
@@ -253,8 +254,6 @@ struct mount {
     // sb->sb_ops->read_inode得到被安装设备根目录的inode
 
     list_head_t mnt_list;  // mount 链表
-
-    mount_t* hash_next;
 
     char mnt_devname[MAX_VFSMNT_NAME_LEN];
 
