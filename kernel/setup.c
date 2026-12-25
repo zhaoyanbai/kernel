@@ -72,7 +72,7 @@ void wait_ap_boot() {
     // wakeup_ap之后 ap_ready 循环结束之前不要再调用printk，因为AP也可能用。
     wakeup_ap(ap_code_addr);
     while (!ap_ready()) {
-        asm("pause");
+        asm volatile("pause");
     }
 
     printk("AP ready\n");

@@ -261,7 +261,7 @@ void init_pci_controller(unsigned int classcode) {
         // printk("found pci vendor %04x device %04x class %04x intr %d progif: %x\n", pci->vendor, pci->device,
         //        pci->classcode, pci->intr_line, pci->progif);
         ide_pci_init(pci);
-        // while (1) asm("cli;hlt;");
+        // while (1) {cli(); hlt();}
     }
 }
 

@@ -22,7 +22,8 @@
     do {                                                                                                   \
         printk("Unsupport Now...[%s]\n", __FUNCTION__);                                                    \
         printk("EFLAGS:%08x CS:%02x EIP:%08x ERRCODE:%x\n", regs.eflags, regs.cs, regs.eip, regs.errcode); \
-        asm("cli;hlt;");                                                                                   \
+        cli();                                                                                             \
+        hlt();                                                                                             \
     } while (0);
 
 void doDivideError(pt_regs_t regs) {

@@ -59,6 +59,7 @@
 
 #define cli() asm volatile("cli")
 #define sti() asm volatile("sti")
+#define hlt() asm volatile("hlt")
 #define nop() asm volatile("nop")
 #define mb() asm volatile("" ::: "memory")
 #define disableIRQ() cli()
@@ -281,9 +282,9 @@ uint64_t read_uint64_consistent(volatile uint64_t* p);
 
 #define panic(msg, ...)                                                                      \
     do {                                                                                     \
-        asm("cli;");                                                                         \
+        cli();                                                                               \
         printk("PANIC:" msg " %s %s %d\n", ##__VA_ARGS__, __FILE__, __FUNCTION__, __LINE__); \
-        asm("hlt");                                                                          \
+        hlt();                                                                               \
     } while (0);
 
 #endif  //_SYSTEM_H

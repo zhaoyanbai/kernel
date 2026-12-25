@@ -26,7 +26,7 @@
 
 cpuid_regs_t cpuid(unsigned long op) {
     cpuid_regs_t r;
-    asm("cpuid;" : "=a"(r.eax), "=b"(r.ebx), "=c"(r.ecx), "=d"(r.edx) : "a"(op));
+    asm volatile("cpuid;" : "=a"(r.eax), "=b"(r.ebx), "=c"(r.ecx), "=d"(r.edx) : "a"(op));
 
     return r;
 }

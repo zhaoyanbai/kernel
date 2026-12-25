@@ -16,11 +16,11 @@
 pid_t fork() {
 #if 0
     pid_t pid;
-    //asm("xchg %bx, %bx;");
+    //asm volatile("xchg %bx, %bx;");
     //syscall0(SYSC_FORK);
     //while(1);
-    //asm("xchg %bx, %bx;");
-    //asm("":"=a"(pid));
+    //asm volatile("xchg %bx, %bx;");
+    //asm volatile("":"=a"(pid));
     //printf("pid:%x\n", pid);
     pid = syscall0(SYSC_FORK);
     return pid;

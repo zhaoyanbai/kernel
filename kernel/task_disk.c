@@ -72,7 +72,7 @@ void disk_task_entry() {
         semaphore_down(&disk_request_queue.sem);
 
         for (int i = 0; i < 123; i++) {
-            asm("hlt");
+            hlt();
         }
 
         mutex_lock(&disk_request_queue.mutex);
@@ -91,7 +91,7 @@ void disk_task_entry() {
         disk_request_queue.completed_count++;  // 不需要保护
 
         // for (int i = 0; i < 123; i++) {
-        //     asm("hlt");
+        //     hlt();
         // }
     }
 }

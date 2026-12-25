@@ -79,7 +79,7 @@ void ap_kernel_entry() {
     // extern char ap_gdtr[];
     *((uint16_t*)(ap_gdtr + 0)) = AP_GDT_CNT * sizeof(desc_t) - 1;
     *((uint32_t*)(ap_gdtr + 2)) = (uint32_t)ap_gdt;
-    asm("lgdt ap_gdtr" : : "m"(ap_gdtr));
+    asm volatile("lgdt %0" : : "m"(ap_gdtr) : "memory");
 
     // tss
     // AP 暂时不服务用户特权级 所以暂时用不到tss
@@ -103,8 +103,10 @@ void ap_kernel_entry() {
     set_ap_sys_int(0x10, TRAP_GATE, PRIVILEGE_KRNL, APCoprocError);
 
     // idt gates
-    for (int i = 0x11; i < 0x20; i++) {
-        set_ap_sys_int(i, INTR_GATE, PRIVILEGE_KRNL, ap_no_irq_handler);
+    for (int i = 0x00; i < 0x20; i++) {
+        if (i == 0x0F || i >= 0x11) {
+            set_ap_sys_int(i, INTR_GATE, PRIVILEGE_KRNL, ap_no_irq_handler);
+        }
     }
 
     // irq gates
@@ -116,9 +118,9 @@ void ap_kernel_entry() {
     set_ap_sys_int(0x20 + ap_lapic_irq, INTR_GATE, PRIVILEGE_KRNL, ap_lapic_irq_handler);
 
     // 加载 ap_idtr
-    *((unsigned short*)ap_idtr) = AP_IDT_CNT * sizeof(gate_t);
+    *((unsigned short*)ap_idtr) = AP_IDT_CNT * sizeof(gate_t) - 1;
     *((unsigned long*)(ap_idtr + 2)) = (unsigned long)ap_idt;
-    asm volatile("lidt ap_idtr");
+    asm volatile("lidt %0" : : "m"(ap_idtr) : "memory");
 
     cpuid_regs_t r;
     r = cpuid(1);
@@ -191,7 +193,7 @@ void ap_kernel_entry() {
     // 这之后不能再printk了
     mb();  // 编译屏障，防止编译器优化时将赋值语句顺序重排
     system.ap_ready = true;
-    asm("sti;");
+    sti();
 
     const char* title = "KERNEL MONITOR";
     ap_printlxy(MPL_TITLE, (80 - strlen(title)) / 2, title);
@@ -256,7 +258,7 @@ void _system_monitor() {
 }
 void system_monitor() {
     while (1) {
-        asm("hlt");
+        hlt();
         uint64_t ap_monitor_begin = ap_lapic_ticks;
         _system_monitor();
         uint64_t ap_monitor_end = ap_lapic_ticks;

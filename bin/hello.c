@@ -14,7 +14,7 @@
 
 int main() {
     while (1) {
-        asm("nop;");
+        asm volatile("nop;");
     }
     // printf("hello world\n");
 

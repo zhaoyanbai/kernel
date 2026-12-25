@@ -206,7 +206,7 @@ void hpet_calibrate_tsc(uint32_t hz) {
     uint64_t tsc_t0 = rdtsc();
 
     while (!hpet_calibration_end(timn)) {
-        asm("pause");
+        asm volatile("pause");
     }
 
     uint64_t tsc_t1 = rdtsc();

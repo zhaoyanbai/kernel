@@ -24,7 +24,7 @@
 int do_fork(pt_regs_t* regs, unsigned long flags);
 int sysc_wait(int ticks);
 
-#define get_eflags(x) __asm__ __volatile__("pushfl; popl %0;" : "=g"(x)::"memory")
+#define get_eflags(x) asm volatile("pushfl; popl %0;" : "=g"(x)::"memory")
 
 void kernel_task(char* name, void* entry, void* arg) {
     pt_regs_t regs;
@@ -83,7 +83,7 @@ void root_task_entry() {
     task_reset_priority(TASK_PRIORITY_MAX);
 
     while (1) {
-        asm("hlt;");
+        hlt();
     }
 }
 

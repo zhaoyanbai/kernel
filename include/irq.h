@@ -62,18 +62,18 @@ void add_irq_bh_handler(void (*handler)(), void* arg);
 int open_irq(unsigned int irq);
 int close_irq(unsigned int irq);
 
-#define enable_irq() asm("sti")
-#define disable_irq() asm("cli")
+#define enable_irq() sti()
+#define disable_irq() cli()
 
-#define irq_save(x) __asm__ __volatile__("pushfl; popl %0; cli" : "=g"(x)::"memory")
+#define irq_save(x) asm volatile("pushfl; popl %0; cli" : "=g"(x)::"memory")
 
 bool irq_enabled();
 bool irq_disabled();
 
-#define irq_restore(x)                                                     \
-    do {                                                                   \
-        typecheck(unsigned long, x);                                       \
-        __asm__ __volatile__("pushl %0; popfl" ::"g"(x) : "memory", "cc"); \
+#define irq_restore(x)                                             \
+    do {                                                           \
+        typecheck(unsigned long, x);                               \
+        asm volatile("pushl %0; popfl" ::"g"(x) : "memory", "cc"); \
     } while (0)
 
 #define IRQ_CLOCK 0x00

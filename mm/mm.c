@@ -168,7 +168,7 @@ void init_paging() {
         flag = !flag;
 
         for(int i=0; i<10*1000*10000; i++) {
-            asm("nop");
+            nop();
         }
     }
 #endif

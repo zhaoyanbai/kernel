@@ -169,7 +169,7 @@ void irq_bh_handler() {
 
 #if ENABLE_CLOCK_IRQ_WAIT
         if (irq_bh_actions == NULL) {
-            asm("hlt;");
+            hlt();
         }
 #else
         if (jiffies < end) {
@@ -260,7 +260,7 @@ int close_irq(unsigned int irq) {
 
 bool irq_enabled() {
     uint32_t flags;
-    __asm__ __volatile__("pushfl; popl %0;" : "=a"(flags));
+    asm volatile("pushfl; popl %0;" : "=a"(flags));
 
     if ((flags & (1 << 9)) != 0) {
         return true;

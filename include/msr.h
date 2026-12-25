@@ -37,14 +37,14 @@
 #define MSR_IA32_PERF_STATUS 0x198
 #define MSR_IA32_PERF_CRTL 0x199
 
-#define rdmsr(msr, lowval, highval)                             \
-    do {                                                        \
-        asm("rdmsr;" : "=a"(lowval), "=d"(highval) : "c"(msr)); \
+#define rdmsr(msr, lowval, highval)                                      \
+    do {                                                                 \
+        asm volatile("rdmsr;" : "=a"(lowval), "=d"(highval) : "c"(msr)); \
     } while (0)
 
-#define wrmsr(msr, lowval, highval)                          \
-    do {                                                     \
-        asm("wrmsr;" ::"c"(msr), "a"(lowval), "d"(highval)); \
+#define wrmsr(msr, lowval, highval)                                   \
+    do {                                                              \
+        asm volatile("wrmsr;" ::"c"(msr), "a"(lowval), "d"(highval)); \
     } while (0)
 
 static inline uint64_t read_msr(uint32_t msr) {

@@ -39,7 +39,7 @@ uint32_t mod64(uint64_t x, uint32_t y) {
 #if 0
     uint32_t mod;
 
-    asm("div %3;" : "=d"(mod) : "a"((uint32_t)x), "d"((uint32_t)(x >> 32)), "r"(y) : "cc");
+    asm volatile("div %3;" : "=d"(mod) : "a"((uint32_t)x), "d"((uint32_t)(x >> 32)), "r"(y) : "cc");
 
     return mod;
 #endif

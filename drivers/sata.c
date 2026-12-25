@@ -155,7 +155,7 @@ int sata_wait_ready(sata_device_t* sata) {
         if (sata_ready(sata)) {
             return 0;
         }
-        asm("pause");
+        asm volatile("pause");
     }
     return -1;
 }
@@ -275,7 +275,7 @@ void sata_identify(sata_device_t* sata) {
             printk("SATA ERROR: %08x\n", port->sata_error);
             goto end;
         }
-        asm("pause");
+        asm volatile("pause");
     }
 
     if (timeout == 0) {

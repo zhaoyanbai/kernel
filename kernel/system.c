@@ -217,7 +217,7 @@ void set_tss() {
     // 因此表示没有I/O位图
     set_tss_gate(INDEX_TSS, (u32)p, sizeof(tss_t));
 
-    asm("ltr %%ax" ::"a"((INDEX_TSS << 3) + 3));
+    asm volatile("ltr %%ax" ::"a"((INDEX_TSS << 3) + 3));
 }
 
 uint32_t read_cr3() {

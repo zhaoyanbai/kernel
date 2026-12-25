@@ -91,7 +91,7 @@ unsigned char read_kbd()
     while(ret == -1)
     {
         syscall0(SYSC_READ_KBD);
-        asm("":"=a"(ret));
+        asm volatile("":"=a"(ret));
     }
 
     k = (unsigned char) ret;

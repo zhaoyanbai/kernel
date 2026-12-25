@@ -17,10 +17,10 @@
 #include <syscall.h>
 
 int write(int fd, const char* buf, unsigned long size) {
-    // asm(""::"c"(size),"d"(buf),"b"(fd));
+    // asm volatile(""::"c"(size),"d"(buf),"b"(fd));
     // sysenter(0);
     // syscall3(0, fd, buf, size);
-    // asm("nop;nop;nop;");
+    // asm volatile("nop;nop;nop;");
 
     syscall3(SYSC_WRITE, fd, buf, size);
 

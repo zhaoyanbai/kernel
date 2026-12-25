@@ -199,7 +199,8 @@ void parse_rsdt(paddr_t addr) {
 
 void init_acpi() {
     parse_rsdt((paddr_t)system.rsdt_addr);
-    // asm("cli;hlt;");
+    // cli();
+    // hlt();
 }
 
 void parse_acpi(void* tag) {

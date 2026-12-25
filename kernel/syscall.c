@@ -36,7 +36,7 @@ void setup_sysc() {
 
 int sysc_none() {
     int sysc_nr;
-    asm("" : "=a"(sysc_nr));
+    asm volatile("" : "=a"(sysc_nr));
     printk("unsupport syscall:%d\n", sysc_nr);
 
     return 0;
@@ -155,7 +155,7 @@ void init_sysc_handler_table() {
 int sysc_bad_nr() {
     int sysc_nr;
 
-    asm("" : "=a"(sysc_nr));
+    asm volatile("" : "=a"(sysc_nr));
 
     printk("bad syscall nr:%d\n", sysc_nr);
 

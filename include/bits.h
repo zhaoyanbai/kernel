@@ -29,16 +29,18 @@
 #define BITS_PER_LONG (sizeof(unsigned long) * 8)
 
 static inline void btc(unsigned int* v, unsigned int b) {
-    asm("btc %1,%0" : "=m"(*v) : "Ir"(b));
+    asm volatile("btc %1,%0" : "=m"(*v) : "Ir"(b) : "memory");
 }
 
 static inline int test_and_set_bit(unsigned int nr, volatile unsigned long* addr) {
     int oldbit;
 
-    asm("bts %2,%1\n\t"
+    asm volatile(
+        "bts %2,%1\n\t"
         "sbb %0,%0"
         : "=r"(oldbit), "+m"(*(volatile long*)(addr))
-        : "Ir"(nr));
+        : "Ir"(nr)
+        : "memory");
     return oldbit;
 }
 
@@ -105,7 +107,7 @@ static inline int find_first_bit(const unsigned long* addr, unsigned size) {
     int res;
 
     /* This looks at memory. Mark it volatile to tell gcc not to move it around */
-    __asm__ __volatile__(
+    asm volatile(
         "xorl %%eax,%%eax\n\t"
         "repe; scasl\n\t"
         "jz 1f\n\t"
@@ -135,7 +137,7 @@ static inline int find_first_zero_bit(const unsigned long* addr, unsigned size) 
     if (!size)
         return 0;
     /* This looks at memory. Mark it volatile to tell gcc not to move it around */
-    __asm__ __volatile__(
+    asm volatile(
         "movl $-1,%%eax\n\t"
         "xorl %%edx,%%edx\n\t"
         "repe; scasl\n\t"
@@ -166,7 +168,7 @@ static inline int find_next_zero_bit(const unsigned long* addr, int size, int of
         /*
          * Look for zero in the first 32 bits.
          */
-        __asm__(
+        asm volatile(
             "bsfl %1,%0\n\t"
             "jne 1f\n\t"
             "movl $32, %0\n"

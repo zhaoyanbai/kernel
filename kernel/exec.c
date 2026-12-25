@@ -86,7 +86,7 @@ int sysc_exec(const char* path, char* const argv[]) {
         unsigned int blkcnt = (filesz + EXT2_BLOCK_SIZE - 1) / EXT2_BLOCK_SIZE;
 
         // void* buf = kmalloc(pgcnt * PAGE_SIZE);
-        void *buf = page2va(alloc_pages(pgcnt, GFP_KERNEL));
+        void* buf = page2va(alloc_pages(pgcnt, GFP_KERNEL));
         assert(PAGE_ALIGN(buf) == (unsigned long)buf);
         assert(buf != 0);
 
@@ -125,7 +125,8 @@ int sysc_exec(const char* path, char* const argv[]) {
     free_pages((unsigned long)ehdr);
 
     // TODO FIXME
-    // asm("movl $0, %%eax; movl %%ebx,%%ebp; movl %%ebp,%%esp;jmp syscall_exit;" ::"b"((unsigned long)(regs)));
+    // asm volatile("movl $0, %%eax; movl %%ebx,%%ebp; movl %%ebp,%%esp;jmp syscall_exit;" ::"b"((unsigned
+    // long)(regs)));
 
     return 0;
 }

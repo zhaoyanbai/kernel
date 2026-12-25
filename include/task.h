@@ -104,7 +104,7 @@ task_t* alloc_task();
 
 static inline task_t* get_current() {
     task_t* tsk;
-    asm("andl %%esp, %0;" : "=r"(tsk) : "0"(~(TASK_SIZE - 1)));
+    asm volatile("andl %%esp, %0;" : "=r"(tsk) : "0"(~(TASK_SIZE - 1)) : "memory");
     return tsk;
 }
 

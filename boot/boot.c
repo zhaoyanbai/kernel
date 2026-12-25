@@ -30,7 +30,7 @@ void boot_delay(int ticks) {
     uint32_t cnt = 0;
 
     printk(" ");
-    asm("sti;");
+    sti();
     while (true) {
         if (ticks == 0) {
             break;
@@ -41,9 +41,9 @@ void boot_delay(int ticks) {
         }
 
         printk("\b%c", chs[(cnt++ / 3) % sizeof(chs)]);
-        asm("hlt");
+        hlt();
     }
-    asm("cli;");
+    cli();
     printk("\b \b");
 #endif
 }

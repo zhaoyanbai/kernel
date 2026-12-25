@@ -116,7 +116,7 @@ void do_page_fault_handler(pt_regs_t regs) {
     vaddr_t pf_vaddr;
     u32 errcode = regs.errcode;
 
-    asm("movl %%cr2,%%eax" : "=a"(pf_vaddr));
+    asm volatile("movl %%cr2,%%eax" : "=a"(pf_vaddr));
 
     printk("#PF: errcode 0x%08x addr 0x%08x [0x%08x] %s\n", errcode, pf_vaddr, current, current->name);
 

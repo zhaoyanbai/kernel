@@ -79,7 +79,7 @@ void taskA_entry() {
 
 #if 1
         for (int i = 0; i < 2; i++) {
-            asm("hlt;");
+            hlt();
         }
 #endif
     }
@@ -105,7 +105,7 @@ void taskB_entry() {
 
 #if 0
         // for (int i = 0; i < 1; i++) {
-        //     asm("hlt;");
+        //     hlt();
         // }
 #endif
     }
@@ -119,7 +119,7 @@ void taskC_entry() {
 
 #if 1
         for (int i = 0; i < 7; i++) {
-            asm("hlt;");
+            hlt();
         }
 #endif
     }
@@ -175,7 +175,6 @@ void init_task_entry() {
     void init_rootfs();
     init_rootfs();
 
-
 #if 1
     kernel_task("disk", disk_task_entry, NULL);
     kernel_task("user", user_task_entry, NULL);
@@ -208,7 +207,7 @@ void init_task_entry() {
 
     write_cr3(current->cr3);
 
-    asm("sysexit;" ::"d"(mod_start), "c"(mod_start + PAGE_SIZE - 4));
+    asm volatile("sysexit;" ::"d"(mod_start), "c"(mod_start + PAGE_SIZE - 4));
 #endif
 #if 0
     void *mod_start = pa2va(boot_params.boot_module_begin);
@@ -226,14 +225,14 @@ void init_task_entry() {
     unsigned long *pt = (unsigned long *)pa2va(pgde);
     pt[pt_index] = pt[pt_index] | PAGE_WR | PAGE_US;
 
-    asm("sysexit;" ::"d"(mod_start), "c"(mod_start + PAGE_SIZE - 4));
+    asm volatile("sysexit;" ::"d"(mod_start), "c"(mod_start + PAGE_SIZE - 4));
 #endif
 
     while (1) {
-        asm("nop;");
-        asm("nop;");
-        asm("nop;");
-        asm("nop;");
+        nop();
+        nop();
+        nop();
+        nop();
         sysc_wait(1);
     }
 }

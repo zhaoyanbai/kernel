@@ -52,7 +52,7 @@ void ata_pio_read_data(int drv, int sect_cnt, void* dst) {
 
 void ata_io_wait() {
     for (int i = 0; i < 65536; i++) {
-        asm("nop;");
+        nop();
     }
 }
 
@@ -651,7 +651,7 @@ int ata_pio_read_ext(int drvid, uint64_t pos, uint16_t count, int timeout, void*
             break;
         }
 
-        asm("hlt;");
+        hlt();
     }
 
     if (timeout == 0) {
