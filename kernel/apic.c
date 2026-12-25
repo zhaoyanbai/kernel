@@ -388,12 +388,13 @@ void wakeup_ap(paddr_t paddr) {
     init_ipi |= ((0b0) << 11);   // 目标模式: 0=物理模式 1=逻辑模式
     init_ipi |= ((0b101) << 8);  // 投递模式: 101=INIT, 110=START UP
     init_ipi |= ((0x00) << 0);   // 中断向量，在STARTUP IPI中代表地址0xMM00:0000 -> 0xMM00*16+0x0000=0xMM000
-    lapic->write_icr(init_ipi);
-    printk("INIT IPI %016x\n", init_ipi);
 
-    for (int i = 0; i < 1000 * 10000; i++) {
-        asm("nop");
-    }
+    printk("INIT IPI %016lx\n", init_ipi);
+
+    lapic->write_icr(init_ipi);
+
+    // Intel规范要求INIT IPI后至少等 10ms，这里等20ms
+    tsc_delay_ms(20);
 
     // STARTUP IPI
     uint64_t startup_ipi = id;
@@ -404,21 +405,21 @@ void wakeup_ap(paddr_t paddr) {
     startup_ipi |= ((0b0) << 11);   // 目标模式: 0=物理模式 1=逻辑模式
     startup_ipi |= ((0b110) << 8);  // 投递模式: 101=INIT, 110=START UP
     startup_ipi |= ((pfn) << 0);    // 中断向量，在STARTUP IPI中代表地址0xMM00:0000 -> 0xMM00*16+0x0000=0xMM000
-    lapic->write_icr(startup_ipi);
-    printk("STARTUP[0] IPI %016x\n", startup_ipi);
 
-    for (int i = 0; i < 1000 * 10000; i++) {
-        asm("nop");
-    }
+    // 这句printk要放到write_icr之前，因为发送SIPI后AP会立即启动
+    // AP也会用printk，而printk无锁，因此不能放到write_icr之后，很容易出现BSP和AP冲突
+    // 所以在AP READY之前都不要调用printk
+    printk("STARTUP[0] IPI %016lx\n", startup_ipi);
+    lapic->write_icr(startup_ipi);
+
+    // Intel规范要求SIPI后至少等 200us，这里直接处理成 1ms == 1000us
+    tsc_delay_ms(1);
 
 #if 0
     // 在调试的时候，如果在ap_boot.S的入口处写hlt，它会hlt的AP继续执行
     // intel 要求至少发两次
     lapic->write_icr(startup_ipi);
-    printk("STARTUP[1] IPI %016x\n", startup_ipi);
 #endif
-
-    printk("wakeup ap\n");
 }
 
 void disable_i8259();

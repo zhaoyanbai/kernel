@@ -55,22 +55,26 @@ void prepare_ap_code(paddr_t paddr) {
 }
 
 void wait_ap_boot() {
-    paddr_t ap_code_addr = 0x1000;
-    prepare_ap_code(ap_code_addr);
-
-    void wakeup_ap(paddr_t paddr);
-    wakeup_ap(ap_code_addr);
-
-    printk("wait AP ready...\n");
     assert(system.cpu_count >= 1);
     if (system.cpu_count == 1) {
         printk("only one CPU, no need to wait AP boot\n");
         return;
     }
+
+    printk("prepare AP code\n");
+    paddr_t ap_code_addr = 0x1000;
+    prepare_ap_code(ap_code_addr);
+
+    printk("wakeup AP\n");
+    extern void wakeup_ap(paddr_t paddr);
     extern bool ap_ready();
+
+    // wakeup_ap之后 ap_ready 循环结束之前不要再调用printk，因为AP也可能用。
+    wakeup_ap(ap_code_addr);
     while (!ap_ready()) {
-        asm("pause" ::: "memory");
+        asm("pause");
     }
+
     printk("AP ready\n");
 }
 
