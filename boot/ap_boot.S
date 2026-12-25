@@ -103,22 +103,16 @@ ap_boot_gdt:
 ap_boot_empty:   .long    0x00000000, 0x00000000
 ap_boot_code:    .long    0x0000FFFF, 0x00CF9B00
 ap_boot_data:    .long    0x0000FFFF, 0x00CF9300
-ap_boot_tss:     .long    0x00000000, 0x00000000
 ap_boot_gdt_end:
 
 ap_lock:
     .byte 1
 
 
-# 虽然下面的代码也会被复制到小于1MB的内存
-# 但是它不会在那里被执行, 而是会在大于1MB的物理内存(也就是在它原来的位置), 并且是内核的地址空间执行
-# 也就是说他们在内核的原来的地址执行
-# 当然也可以把它搬到ap_boot_end之后, 这样它就不会被复制到小于1MB的内存里了
 .section .text, "ax", @progbits
 .align 32
 .code32
 ap_code32_real_entry:
-
     nop
     nop
 
@@ -146,27 +140,5 @@ ap_code32_real_entry:
 
     nop
     nop
+
     hlt
-
-
-.align 32
-.global ap_gdtr
-.global ap_gdtr_base
-ap_gdtr:
-    ap_gdtr_limit: .word ap_gdt_end - ap_gdt - 1
-    ap_gdtr_base:  .long ap_gdt # 在BSP复制代码后会动态调整
-
-
-# 此处定义8个GDT项, 参考ap.c里的AP_GDT_CNT
-.align 32
-.global ap_gdt
-ap_gdt:
-empty:      .long    0x00000000, 0x00000000
-ap_code:    .long    0x0000FFFF, 0x00CF9B00
-ap_data:    .long    0x0000FFFF, 0x00CF9300
-ap_tss:     .long    0x00000000, 0x00000000
-pad0:       .long    0x00000000, 0x00000000
-pad1:       .long    0x00000000, 0x00000000
-pad2:       .long    0x00000000, 0x00000000
-pad3:       .long    0x00000000, 0x00000000
-ap_gdt_end:

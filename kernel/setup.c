@@ -52,40 +52,6 @@ void prepare_ap_code(paddr_t paddr) {
 
     int size = ap_boot_end - ap_boot_bgn;
     memcpy((void*)pa2va(paddr), (void*)pa2va(ap_boot_lma), size);
-#if 0
-    // 注意: 最开始时AP是运行在实模式
-    paddr += KERNEL_VADDR_BASE;
-    // *(volatile uint8_t*)(paddr + 0) = 0x90;
-    // *(volatile uint8_t*)(paddr + 1) = 0x90;
-    // *(volatile uint8_t*)(paddr + 2) = 0x90;
-    // *(volatile uint8_t*)(paddr + 3) = 0xEA;     // jmp
-    // *(volatile uint16_t*)(paddr + 4) = 0x0000;  // offset: 0000
-    // *(volatile uint16_t*)(paddr + 6) = 0x0100;  // cs:0100
-
-    extern char ap_boot_bgn;
-    extern char ap_boot_end;
-    uint32_t bytes = &ap_boot_end - &ap_boot_bgn;
-
-    for (int i = 0; i < bytes; i++) {
-        ((uint8_t*)paddr)[i] = ((uint8_t*)&ap_boot_bgn)[i];
-    }
-
-    // 修正代码里跳入保护模式的地址和gdtr里的gdt的base地址
-    extern uint8_t ap_code32_entry_address;
-    extern uint8_t ap_gdtr_base;
-
-    uint32_t* dst = 0;
-
-    //
-    dst = (uint32_t*)(paddr + (uint32_t)(&ap_code32_entry_address) - (uint32_t)(&ap_boot_bgn));
-    (*dst) -= (uint32_t)(&ap_boot_bgn);
-    (*dst) += (paddr - KERNEL_VADDR_BASE);
-
-    //
-    dst = (uint32_t*)(paddr + (uint32_t)(&ap_gdtr_base) - (uint32_t)(&ap_boot_bgn));
-    (*dst) -= (uint32_t)(&ap_boot_bgn);
-    (*dst) += (paddr - KERNEL_VADDR_BASE);
-#endif
 }
 
 void wait_ap_boot() {

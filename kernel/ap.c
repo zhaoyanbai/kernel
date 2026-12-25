@@ -22,8 +22,41 @@ extern pde_t* ap_pre_pgd;
 #define AP_GDT_CNT 8
 #define AP_IDT_CNT 256
 
-desc_t ALIGN8 ap_idt[AP_IDT_CNT];
-uint8_t ALIGN8 ap_idtr[6];
+// .align 32
+// .global ap_gdtr
+// .global ap_gdtr_base
+// ap_gdtr:
+//     ap_gdtr_limit: .word ap_gdt_end - ap_gdt - 1
+//     ap_gdtr_base:  .long ap_gdt # 在BSP复制代码后会动态调整
+
+// # 此处定义8个GDT项, 参考ap.c里的AP_GDT_CNT
+// .align 32
+// .global ap_gdt
+// ap_gdt:
+// empty:      .long    0x00000000, 0x00000000
+// ap_code:    .long    0x0000FFFF, 0x00CF9B00
+// ap_data:    .long    0x0000FFFF, 0x00CF9300
+// ap_tss:     .long    0x00000000, 0x00000000
+// pad0:       .long    0x00000000, 0x00000000
+// pad1:       .long    0x00000000, 0x00000000
+// pad2:       .long    0x00000000, 0x00000000
+// pad3:       .long    0x00000000, 0x00000000
+// ap_gdt_end:
+
+static desc_t ALIGN8 ap_gdt[AP_GDT_CNT] = {
+    /* EMPTY */ {.v = 0x0000000000000000ULL},
+    /* CODE  */ {.v = 0x00CF9B000000FFFFULL},
+    /* DATA  */ {.v = 0x00CF93000000FFFFULL},
+    /* TSS   */ {.v = 0x0000000000000000ULL},
+    /* PAD0  */ {.v = 0x0000000000000000ULL},
+    /* PAD1  */ {.v = 0x0000000000000000ULL},
+    /* PAD2  */ {.v = 0x0000000000000000ULL},
+    /* PAD3  */ {.v = 0x0000000000000000ULL},
+};
+static uint8_t ALIGN4 ap_gdtr[6];
+
+static desc_t ALIGN8 ap_idt[AP_IDT_CNT];
+static uint8_t ALIGN4 ap_idtr[6];
 
 #define AP_CS_SELECTOR 0x08
 #define AP_DS_SELECTOR 0x10
@@ -65,7 +98,9 @@ uint32_t ap_get_kernel_esp() {
 
 void ap_kernel_entry() {
     // 进入内核空间后要加载原来已经在内核空间的ap_gdt
-    extern char ap_gdtr[];
+    // extern char ap_gdtr[];
+    *((uint16_t*)(ap_gdtr + 0)) = AP_GDT_CNT * sizeof(desc_t) - 1;
+    *((uint32_t*)(ap_gdtr + 2)) = (uint32_t)ap_gdt;
     asm("lgdt ap_gdtr" : : "m"(ap_gdtr));
 
     // tss

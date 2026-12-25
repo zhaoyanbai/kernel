@@ -44,22 +44,22 @@
 // Program Segment Descriptor.
 //-------------------------------------------------------------------------
 typedef struct {
-    unsigned short limitL;
+    uint16_t limitL;
 
-    unsigned short baseL;
+    uint16_t baseL;
 
-    unsigned char baseM;
-    unsigned char type : 4;
-    unsigned char S : 1;  // allways set to 0. NOT SYS SEG DESC
-    unsigned char DPL : 2;
-    unsigned char P : 1;  // allways set to 1.
+    uint8_t baseM;
+    uint8_t type : 4;
+    uint8_t S : 1;  // allways set to 0. NOT SYS SEG DESC
+    uint8_t DPL : 2;
+    uint8_t P : 1;  // allways set to 1.
 
-    unsigned char limitH : 4;
-    unsigned char AVL : 1;
-    unsigned char zero : 1;  // should be set to 0
-    unsigned char DB : 1;    // 0--16bits,1--32bits
-    unsigned char G : 1;     // set to 1. We just need 4K size.
-    unsigned char baseH;
+    uint8_t limitH : 4;
+    uint8_t AVL : 1;
+    uint8_t zero : 1;  // should be set to 0
+    uint8_t DB : 1;    // 0--16bits,1--32bits
+    uint8_t G : 1;     // set to 1. We just need 4K size.
+    uint8_t baseH;
 } seg_t;
 
 //-------------------------------------------------------------------------
@@ -67,19 +67,19 @@ typedef struct {
 // And Gates(Call,Interrupt,Trap,Tss) Descriptor.
 //-------------------------------------------------------------------------
 typedef struct {
-    unsigned short eaddrL;
+    uint16_t eaddrL;
 
-    unsigned short selector;
+    uint16_t selector;
 
-    unsigned char parmeter : 5;  // for call gate
-                                 // reserved by other gates.
-    unsigned char zero : 3;
-    unsigned char type : 4;
-    unsigned char S : 1;
-    unsigned char DPL : 2;
-    unsigned char P : 1;
+    uint8_t parmeter : 5;  // for call gate
+                           // reserved by other gates.
+    uint8_t zero : 3;
+    uint8_t type : 4;
+    uint8_t S : 1;
+    uint8_t DPL : 2;
+    uint8_t P : 1;
 
-    unsigned short eaddrH;
+    uint16_t eaddrH;
 
 } gate_t;
 
@@ -87,6 +87,7 @@ typedef struct {
 typedef union {
     seg_t seg;
     gate_t gate;
+    uint64_t v;
 } desc_t;
 
 #define NGDT 16
@@ -220,7 +221,6 @@ extern tss_t tss;
 #define CR4_OSFXSR (1 << 9)        // R/W Operating System FXSAVE/FXRSTOR Support
 #define CR4_OSXMMEEXCPT (1 << 10)  // R/W  Operating System Unmasked Exception Support
 #define CR4_OSXSAVE (1 << 18)      // R/W XSAVE and Processor Extended States Enable Bit
-
 
 uint32_t read_cr3();
 uint32_t read_cr4();
