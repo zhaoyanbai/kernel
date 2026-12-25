@@ -22,27 +22,6 @@ extern pde_t* ap_pre_pgd;
 #define AP_GDT_CNT 8
 #define AP_IDT_CNT 256
 
-// .align 32
-// .global ap_gdtr
-// .global ap_gdtr_base
-// ap_gdtr:
-//     ap_gdtr_limit: .word ap_gdt_end - ap_gdt - 1
-//     ap_gdtr_base:  .long ap_gdt # 在BSP复制代码后会动态调整
-
-// # 此处定义8个GDT项, 参考ap.c里的AP_GDT_CNT
-// .align 32
-// .global ap_gdt
-// ap_gdt:
-// empty:      .long    0x00000000, 0x00000000
-// ap_code:    .long    0x0000FFFF, 0x00CF9B00
-// ap_data:    .long    0x0000FFFF, 0x00CF9300
-// ap_tss:     .long    0x00000000, 0x00000000
-// pad0:       .long    0x00000000, 0x00000000
-// pad1:       .long    0x00000000, 0x00000000
-// pad2:       .long    0x00000000, 0x00000000
-// pad3:       .long    0x00000000, 0x00000000
-// ap_gdt_end:
-
 static desc_t ALIGN8 ap_gdt[AP_GDT_CNT] = {
     /* EMPTY */ {.v = 0x0000000000000000ULL},
     /* CODE  */ {.v = 0x00CF9B000000FFFFULL},
@@ -450,21 +429,3 @@ void print_all_tasks() {
         );
     }
 }
-
-// #include <ide.h>
-// extern ide_pci_controller_t ide_pci_controller[];
-// void ide_stat_print(ide_pci_controller_t* ide_ctrl) {
-//     assert(ide_ctrl != NULL);
-//     assert(ide_ctrl >= ide_pci_controller);
-//     assert(ide_ctrl < (ide_pci_controller + NR_IDE_CONTROLLER));
-//     int r = atomic_read(&(ide_ctrl->request_cnt));
-//     int i = atomic_read(&(ide_ctrl->irq_cnt));
-//     int c = atomic_read(&(ide_ctrl->consumed_cnt));
-//     int channel = ide_ctrl->channel;
-//     ap_printlxy(MPL_IDE0 + channel, MPO_IDE, "IDE%d req %u irq %u consumed %u", channel, r, i, c);
-// }
-
-// void print_all_ides() {
-//     ide_stat_print(&ide_pci_controller[0]);
-//     ide_stat_print(&ide_pci_controller[1]);
-// }

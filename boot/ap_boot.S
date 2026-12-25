@@ -66,6 +66,16 @@ ap_code32_entry:
     nop
     nop
 
+    # enable WP
+    movl    %cr0, %eax
+    orl     $0x00010000, %eax
+    movl    %eax, %cr0
+
+    # enable PGE
+    movl    %cr4, %eax
+    orl     $0x00000080, %eax
+    movl    %eax, %cr4
+
     # 数据段寄存器需要调整成GDT的描述符的选择子
     movl    $0x10, %eax
     movw    %ax, %ds
@@ -73,10 +83,6 @@ ap_code32_entry:
     movw    %ax, %ss
     movw    %ax, %fs
     movw    %ax, %gs
-
-
-    # 算出保护模式的esp值
-    addl    %ebx, %esp
 
     # 加载一个跳板页目录, 为真正切换到内核地址空间做准备
     .extern ap_pre_pgd
