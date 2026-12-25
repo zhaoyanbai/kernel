@@ -75,19 +75,48 @@ NOERRCODE    (CoprocError)
 
 
 
-NOERRCODE    (APDivideError)
-NOERRCODE    (APDebug)
-NOERRCODE    (APNMI)
-NOERRCODE    (APBreakPoint)
-NOERRCODE    (APOverFlow)
-NOERRCODE    (APBoundsCheck)
-NOERRCODE    (APInvalidOpcode)
-NOERRCODE    (APDeviceNotAvailable)
-NOERRCODE    (APDoubleFault)
-NOERRCODE    (APCoprocSegOverRun)
-ERRORCODE    (APInvalidTss)
-ERRORCODE    (APSegNotPresent)
-ERRORCODE    (APStackFault)
-ERRORCODE    (APGeneralProtection)
-ERRORCODE    (APPageFault)
-NOERRCODE    (APCoprocError)
+
+#define AP_NOERRCODE(vector, name)  \
+    ENTRY(name)                     \
+    cli;                            \
+    pushl   $0;                     \
+    pushl   $vector;                \
+    jmp     _ap_exception_handler   \
+
+
+#define AP_ERRORCODE(vector, name)  \
+    ENTRY(name)                     \
+    cli;                            \
+    pushl   $vector;                \
+    jmp     _ap_exception_handler   \
+
+
+_ap_exception_handler:
+    SAVE_REGS
+    .extern ap_exception_handler
+    call ap_exception_handler
+
+    cli
+
+1:
+    hlt
+    jmp     1b
+
+
+
+AP_NOERRCODE    (0x00, APDivideError)
+AP_NOERRCODE    (0x01, APDebug)
+AP_NOERRCODE    (0x02, APNMI)
+AP_NOERRCODE    (0x03, APBreakPoint)
+AP_NOERRCODE    (0x04, APOverFlow)
+AP_NOERRCODE    (0x05, APBoundsCheck)
+AP_NOERRCODE    (0x06, APInvalidOpcode)
+AP_NOERRCODE    (0x07, APDeviceNotAvailable)
+AP_NOERRCODE    (0x08, APDoubleFault)
+AP_NOERRCODE    (0x09, APCoprocSegOverRun)
+AP_ERRORCODE    (0x0A, APInvalidTss)
+AP_ERRORCODE    (0x0B, APSegNotPresent)
+AP_ERRORCODE    (0x0C, APStackFault)
+AP_ERRORCODE    (0x0D, APGeneralProtection)
+AP_ERRORCODE    (0x0E, APPageFault)
+AP_NOERRCODE    (0x10, APCoprocError)
