@@ -66,6 +66,7 @@
 
 extern uint64_t tsc_khz;  // TSC频率(KHZ:次/毫秒)
 uint64_t rdtsc();
+void tsc_delay_ticks(uint64_t ticks);
 void tsc_delay_ms(uint32_t ms);
 
 void udiv64(uint64_t dividend, uint64_t divisor, uint64_t* quotient, uint64_t* remainder);

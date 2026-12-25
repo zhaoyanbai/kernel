@@ -272,22 +272,26 @@ uint64_t rdtsc() {
     return tsc;
 }
 
-void tsc_delay_ms(uint32_t ms) {
-    assert(tsc_khz > 0);
-    assert(ms > 0);
-
-    uint64_t tick = ((uint64_t)ms) * tsc_khz;
-
+void tsc_delay_ticks(uint64_t ticks) {
     uint64_t start = rdtsc();
     while (true) {
         uint64_t now = rdtsc();
         // 只要回绕不超过一次 now - start的差值就是正确的
         // 64位的回绕在5GHz下跑也要上百年，所以这里不会有问题
-        if (now - start >= tick) {
+        if (now - start >= ticks) {
             break;
         }
         asm volatile("pause" ::: "memory");
     }
+}
+
+void tsc_delay_ms(uint32_t ms) {
+    assert(tsc_khz > 0);
+    assert(ms > 0);
+
+    uint64_t ticks = ((uint64_t)ms) * tsc_khz;
+
+    tsc_delay_ticks(ticks);
 }
 
 void udiv64(uint64_t dividend, uint64_t divisor, uint64_t* quotient, uint64_t* remainder) {

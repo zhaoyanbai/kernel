@@ -145,7 +145,8 @@ void setup_kernel() {
     hpet_init();
 #endif
 
-    // ap 启动需要用到 hpet来校准
+    // ap 启动需要用到 tsc 来校准
+    // hpet_init先校准出tsc_khz，ap再用tsc校准Local APIC Timer
     wait_ap_boot();
 
     hpet_init_timer0(101);

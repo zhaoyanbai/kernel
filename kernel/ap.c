@@ -14,7 +14,6 @@
 #include <linkage.h>
 #include <msr.h>
 #include <cpuid.h>
-#include <hpet.h>
 #include <disk.h>
 
 extern pde_t* ap_pre_pgd;
@@ -150,85 +149,38 @@ void ap_kernel_entry() {
     lapic_svr |= (1 << 8);    // 启用LAPIC
     lapic_svr &= ~(1 << 12);  // 禁用EOI广播
     lapic->write(LAPIC_SVR, lapic_svr);
-#if 1
-    uint32_t calibration_counter = 0;
-    uint32_t calibration_divider = 0;
-    struct {
-        uint32_t value;
-        const char* name;
-    } divisors[] = {
-        {LAPIC_TIMER_DIVIDE_BY_1, "1"},           //
-        {LAPIC_TIMER_DIVIDE_BY_2, "2"},           //
-        {LAPIC_TIMER_DIVIDE_BY_4, "4"},           //
-        {LAPIC_TIMER_DIVIDE_BY_8, "8"},           //
-        {LAPIC_TIMER_DIVIDE_BY_16, "16"},         //
-        {LAPIC_TIMER_DIVIDE_BY_32, "32"},         //
-        {LAPIC_TIMER_DIVIDE_BY_64, "64"},         //
-        {LAPIC_TIMER_DIVIDE_BY_128, "128"},       //
-        {LAPIC_TIMER_DIVIDE_INVALID, "invalid"},  // END
-    };
 
-    lapic->write(LAPIC_LVT_TIMER, LAPIC_LVT_MASKED);
-    for (int i = 0; divisors[i].value != LAPIC_TIMER_DIVIDE_INVALID; i++) {
-        const uint32_t timn = 0;
+    {
+        uint32_t frequency = 97;  // hz
+        uint64_t tsc_ticks = 0;
+        udiv64(tsc_khz * 1000, frequency, &tsc_ticks, NULL);
+        assert(tsc_ticks > 0);
 
-        //
-        calibration_divider = divisors[i].value;
+        const uint32_t calibration_divider = LAPIC_TIMER_DIVIDE_BY_1;
+
+        // 关闭时钟中断
+        lapic->write(LAPIC_LVT_TIMER, LAPIC_LVT_MASKED);
         lapic->write(LAPIC_TIMER_DIVIDER, calibration_divider);
-        uint32_t divide = lapic->read(LAPIC_TIMER_DIVIDER);
-        assert(divide == calibration_divider);
+        lapic->write(LAPIC_TIMER_INITIAL, 0xFFFFFFFF);  // 写入最大值
 
-        //
-        hpet_disable();
+        tsc_delay_ticks(tsc_ticks);
 
-        // 只要不hpet_enable, HPET的计数器就不会启动
-        hpet_prepare_calibration(timn, 97 /*hz*/);
-
-        //
-        hpet_enable();
-
-        // 写入最大值
-        lapic->write(LAPIC_TIMER_INITIAL, 0xFFFFFFFF);
-
-        uint32_t lapic_timer_counter = 0;
-        while (!hpet_calibration_end(timn)) {
-            lapic_timer_counter = lapic->read(LAPIC_TIMER_COUNTER);
-            if (unlikely(lapic_timer_counter < 0x80000000)) {
-                goto next;
-            } else {
-                asm("pause");
-            }
+        const uint32_t lapic_timer_counter = lapic->read(LAPIC_TIMER_COUNTER);
+        const uint32_t calibration_counter = 0xFFFFFFFF - lapic_timer_counter;
+        assert(lapic_timer_counter >= 0x80000000);
+        if (calibration_counter == 0) {  // 如果Local APIC Timer没有启动，这里是可能为0的
+            panic("AP calibration counter is 0\n");
         }
 
-        lapic_timer_counter = lapic->read(LAPIC_TIMER_COUNTER);
+        // 设置时钟中断周期
+        lapic->write(LAPIC_TIMER_DIVIDER, calibration_divider);  // 冗余，可加可不加
+        lapic->write(LAPIC_TIMER_INITIAL, calibration_counter);
 
-        calibration_counter = 0xFFFFFFFF - lapic_timer_counter;
-        assert(lapic_timer_counter >= 0x80000000);
-        printk("AP chose divider: %s %02x\n", divisors[i].name, divisors[i].value);
+        //
+        lapic->write(LAPIC_LVT_TIMER, LAPIC_TIMER_MODE_PERIODIC | (0x20 + ap_lapic_irq));
+
         printk("AP calibration counter: %08x\n", calibration_counter);
-        break;
-
-    next:
-        continue;
     }
-
-    if (calibration_counter == 0) {
-        panic("AP calibration counter is 0\n");
-    }
-
-    //
-    hpet_disable();
-
-    // 关闭时钟中断
-    lapic->write(LAPIC_LVT_TIMER, LAPIC_LVT_MASKED);
-
-    // 设置时钟中断周期
-    lapic->write(LAPIC_TIMER_DIVIDER, calibration_divider);
-    lapic->write(LAPIC_TIMER_INITIAL, calibration_counter);
-
-    //
-    lapic->write(LAPIC_LVT_TIMER, LAPIC_TIMER_MODE_PERIODIC | (0x20 + ap_lapic_irq));
-#endif
 
     // 目前还是广播唤醒，因此这里的ap_apic_id和system.ap_apic_id可能不是同一个
     uint32_t ap_apic_id = lapic->get_lapic_id();
